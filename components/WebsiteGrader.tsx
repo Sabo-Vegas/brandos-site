@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKING_URL } from "@/lib/leads";
 import {
   gradeWebsite,
@@ -72,6 +72,12 @@ export function WebsiteGrader() {
   const [report, setReport] = useState<GradeReport | null>(null);
   const [leadError, setLeadError] = useState("");
   const [submittingLead, setSubmittingLead] = useState(false);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!report) return;
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [report]);
 
   const categoryList = useMemo(() => {
     if (!report) return [];
@@ -267,7 +273,7 @@ export function WebsiteGrader() {
       ) : null}
 
       {report ? (
-        <div className="mt-8 space-y-6">
+        <div ref={resultsRef} className="mt-8 space-y-6 scroll-mt-24">
           <section className="celebrate overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_18px_40px_rgba(80,48,24,0.08)]">
             <div className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
               <div className={`grid h-28 w-28 place-items-center rounded-[28px] ${gradeTone(report.letterGrade)}`}>
@@ -339,7 +345,8 @@ export function WebsiteGrader() {
             </div>
             {leadError ? (
               <div className="rounded-2xl border border-coral/30 bg-[#fff1ea] px-4 py-3 text-sm leading-6 text-ink">
-                <p>{leadError}</p>
+                <p>Your full report is ready. We could not send your details just now.</p>
+                <p className="mt-1 text-slate">{leadError}</p>
                 <button
                   type="button"
                   className="mt-2 font-semibold text-coral underline-offset-4 hover:underline"
@@ -354,7 +361,7 @@ export function WebsiteGrader() {
               href={BOOKING_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary inline-flex w-full text-center sm:w-auto"
+              className="btn-primary inline-flex w-full justify-center text-center sm:w-auto"
             >
               Have BrandOS Fix This For You — Book a Free 15-Min Call
             </a>
