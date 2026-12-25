@@ -3,6 +3,7 @@ import { normalizeWebsite } from "@/lib/quiz";
 
 export const DEFAULT_GRADER_API_URL = "https://brandos-grader-api.onrender.com/api/grade";
 export const GRADER_PATH = "/grader/";
+export const GRADER_UNLOCK_PREFIX = "brandos-grader-unlock:";
 
 export type GradeLetter = "A" | "B" | "C" | "D" | "F";
 export type CheckSeverity = "high" | "medium" | "low";
@@ -66,7 +67,6 @@ export type GradeLead = {
   email: string;
   phone: string;
   website: string;
-  businessName: string;
   keyword: string;
   grade: string;
   score: number;
@@ -519,4 +519,8 @@ export async function submitGraderLead(lead: GradeLead): Promise<LeadSubmitResul
   } catch {
     return { ok: false, error: "Network error. Check your connection and try again." };
   }
+}
+
+export function unlockStorageKey(url: string): string {
+  return `${GRADER_UNLOCK_PREFIX}${url}`;
 }
