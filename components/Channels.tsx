@@ -17,8 +17,8 @@ const CHANNELS = [
     title: "Email",
     detail: "Flows & campaigns",
     body: "Welcome, follow-up, and abandoned-checkout flows, plus the campaigns that go out on a calendar.",
-    image: "/images/pastry-case.jpg",
-    alt: "Colorful cupcakes used as email campaign photography",
+    image: "/images/yoga-studio.jpg",
+    alt: "A yoga session used as email campaign photography for a wellness studio",
   },
   {
     title: "Local & Organic SEO",

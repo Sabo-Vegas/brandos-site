@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/#how-it-works", label: "How It Works" },
   { href: "/#creates", label: "What We Create" },
   { href: "/#channels", label: "Channels" },
+  { href: "/nightlife/", label: "Nightlife & Events" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ];
@@ -20,7 +21,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-line/90 bg-warm/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
-        <nav className="hidden items-center gap-7 text-sm text-slate md:flex">
+        <nav className="hidden items-center gap-5 text-sm text-slate lg:flex">
           {LINKS.map((link) => (
             <Link key={link.href} href={link.href} className="transition hover:text-ink">
               {link.label}
@@ -28,12 +29,12 @@ export function Navbar() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/quiz/marketing/" className="btn-primary hidden px-4 text-sm md:inline-flex">
+          <Link href="/quiz/marketing/" className="btn-primary hidden px-4 text-sm lg:inline-flex">
             See Your Growth Plan →
           </Link>
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface lg:hidden"
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((value) => !value)}
@@ -47,7 +48,7 @@ export function Navbar() {
         </div>
       </div>
       {open && (
-        <div className="border-t border-line bg-surface px-4 py-4 md:hidden">
+        <div className="border-t border-line bg-surface px-4 py-4 lg:hidden">
           <div className="flex flex-col gap-3">
             {LINKS.map((link) => (
               <Link

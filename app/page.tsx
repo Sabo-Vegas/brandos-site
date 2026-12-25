@@ -8,6 +8,7 @@ import { Hero } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
 import { MobileCta } from "@/components/MobileCta";
 import { Navbar } from "@/components/Navbar";
+import { NightlifeCallout } from "@/components/NightlifeCallout";
 import { Pricing } from "@/components/Pricing";
 
 export default function Home() {
@@ -16,6 +17,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <NightlifeCallout />
         <HowItWorks />
         <CreatesGallery />
         <Channels />
