@@ -4,6 +4,7 @@ import { ClosingCta } from "@/components/ClosingCta";
 import { CreatesGallery } from "@/components/CreatesGallery";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
+import { GraderCallout } from "@/components/GraderCallout";
 import { Hero } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
 import { MobileCta } from "@/components/MobileCta";
@@ -17,6 +18,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <GraderCallout />
         <NightlifeCallout />
         <HowItWorks />
         <CreatesGallery />

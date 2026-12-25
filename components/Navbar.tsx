@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/#creates", label: "What We Create" },
   { href: "/#channels", label: "Channels" },
   { href: "/nightlife/", label: "Nightlife & Events" },
+  { href: "/grader/", label: "Free Grader" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ];
