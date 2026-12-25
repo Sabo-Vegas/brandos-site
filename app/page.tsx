@@ -1,6 +1,7 @@
 import { Autopilot } from "@/components/Autopilot";
 import { Channels } from "@/components/Channels";
 import { ClosingCta } from "@/components/ClosingCta";
+import { CreatesGallery } from "@/components/CreatesGallery";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
@@ -16,6 +17,7 @@ export default function Home() {
       <main>
         <Hero />
         <HowItWorks />
+        <CreatesGallery />
         <Channels />
         <Autopilot />
         <Pricing />
