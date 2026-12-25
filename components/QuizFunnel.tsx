@@ -202,11 +202,6 @@ export function QuizFunnel() {
         </div>
 
         <section className="celebrate overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_18px_40px_rgba(80,48,24,0.08)]">
-          <img
-            src="/images/office-collab.jpg"
-            alt="Two colleagues celebrating after reviewing a growth plan"
-            className="photo h-44 sm:h-52"
-          />
           <div className="p-5 sm:p-6">
             <p className="inline-flex rounded-full bg-emerald/15 px-3 py-1 text-xs font-semibold text-emerald">
               Lead received
@@ -237,6 +232,11 @@ export function QuizFunnel() {
               </a>
             </div>
           </div>
+          <img
+            src="/images/office-collab.jpg"
+            alt="Two colleagues celebrating after reviewing a growth plan"
+            className="photo h-36 sm:h-44"
+          />
         </section>
 
         <section className="card mt-6 rounded-3xl p-5">
@@ -416,10 +416,10 @@ export function QuizFunnel() {
             Retry below, or email the same details to{" "}
             {answers && result ? (
               <a className="font-semibold text-coral underline-offset-4 hover:underline" href={leadMailtoHref(answers, result)}>
-                our inbox
+                webandappbuildersvegas@gmail.com
               </a>
             ) : (
-              "our inbox"
+              "webandappbuildersvegas@gmail.com"
             )}
             .
           </p>
