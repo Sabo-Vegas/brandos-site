@@ -1,17 +1,24 @@
-import { INTRO_MONTHS, INTRO_OFFER_LABEL, PLANS } from "@/lib/plans";
+import {
+  FOUNDING_BADGE,
+  FOUNDING_SUBHEAD,
+  INTRO_MONTHS,
+  INTRO_OFFER_LABEL,
+  PLANS,
+} from "@/lib/plans";
 
 export function Pricing() {
   return (
     <section id="pricing" className="bg-surface">
       <div className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
-        <p className="eyebrow">Pricing</p>
+        <p className="inline-flex rounded-full bg-coral/10 px-3 py-1 text-xs font-semibold text-coral">
+          {FOUNDING_BADGE}
+        </p>
         <h2 className="font-display mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
           Done-for-you agency tiers.
         </h2>
-        <p className="mt-3 max-w-2xl text-slate">
+        <p className="mt-3 max-w-2xl text-slate">{FOUNDING_SUBHEAD}</p>
+        <p className="mt-2 max-w-2xl text-sm text-slate">
           Ad spend is paid to Meta and Google directly. These prices are the BrandOS retainer.
-          Every plan is {INTRO_OFFER_LABEL} for the first {INTRO_MONTHS} months, then the regular
-          monthly rate. Cancel anytime.
         </p>
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
           {PLANS.map((plan) => (
@@ -32,12 +39,15 @@ export function Pricing() {
               <p className="mt-4 inline-flex w-fit rounded-full bg-coral/10 px-2.5 py-1 text-xs font-semibold text-coral">
                 {INTRO_OFFER_LABEL}
               </p>
-              <p className="mt-3 font-display text-4xl font-semibold">
+              <p className="mt-3 text-lg font-medium text-slate line-through">
+                {plan.regularPrice}/mo
+              </p>
+              <p className="mt-1 font-display text-4xl font-bold">
                 {plan.introPrice}
                 <span className="text-base font-medium text-slate">/mo</span>
               </p>
               <p className="mt-2 text-sm leading-6 text-slate">
-                For the first {INTRO_MONTHS} months, then {plan.regularPrice}/mo. Cancel anytime.
+                for your first {INTRO_MONTHS} months, then {plan.regularPrice}/mo — cancel anytime
               </p>
               <p className="mt-3 text-sm leading-6 text-slate">{plan.summary}</p>
               <ul className="mt-5 space-y-2 text-sm text-ink">
@@ -62,8 +72,8 @@ export function Pricing() {
         <div className="card mt-6 rounded-3xl p-6">
           <h3 className="font-display text-xl font-semibold">The terms, plainly</h3>
           <p className="mt-3 text-sm leading-6 text-slate">
-            50% off for the first 3 months · Regular monthly rate after that · Cancel anytime · You
-            own 100% of your content and ad accounts.
+            Founding intro rate for the first 3 months · Regular monthly rate after that · Cancel
+            anytime before month 4 · You own 100% of your content and ad accounts.
           </p>
           <ul className="mt-4 grid gap-2 text-sm text-slate sm:grid-cols-2">
             <li>Intro rate for 3 months, then the regular monthly price.</li>
