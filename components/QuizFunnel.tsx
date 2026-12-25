@@ -1,0 +1,356 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import {
+  BUSINESS_TYPES,
+  CHANNELS,
+  GOALS,
+  SPEND_BANDS,
+  buildQuizResult,
+  normalizeWebsite,
+  type BusinessType,
+  type Channel,
+  type Goal,
+  type QuizAnswers,
+  type QuizResult,
+  type SpendBand,
+} from "@/lib/quiz";
+import { BookingSheet } from "./BookingSheet";
+import { Logo } from "./Logo";
+
+const STORAGE_KEY = "brandos-quiz-result";
+
+type Phase = "quiz" | "building" | "results";
+
+const BUILD_LINES = [
+  "Reading your answers",
+  "Drafting Brand DNA",
+  "Matching a 30-day plan",
+];
+
+export function QuizFunnel() {
+  const searchParams = useSearchParams();
+  const presetUrl = searchParams.get("url") ?? "";
+
+  const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState<Phase>("quiz");
+  const [buildLine, setBuildLine] = useState(0);
+  const [error, setError] = useState("");
+  const [businessType, setBusinessType] = useState<BusinessType | "">("");
+  const [goal, setGoal] = useState<Goal | "">("");
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [spend, setSpend] = useState<SpendBand | "">("");
+  const [website, setWebsite] = useState(presetUrl);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [result, setResult] = useState<QuizResult | null>(null);
+  const [booking, setBooking] = useState<"call" | "start" | null>(null);
+
+  const progress = useMemo(() => Math.round(((step + 1) / 6) * 100), [step]);
+
+  function toggleChannel(channel: Channel) {
+    setChannels((current) =>
+      current.includes(channel) ? current.filter((item) => item !== channel) : [...current, channel],
+    );
+  }
+
+  function canContinue(): boolean {
+    if (step === 0) return Boolean(businessType);
+    if (step === 1) return Boolean(goal);
+    if (step === 2) return channels.length > 0;
+    if (step === 3) return Boolean(spend);
+    if (step === 4) return true;
+    return name.trim().length > 0 && email.trim().length > 0 && phone.trim().length > 0;
+  }
+
+  function finish(answers: QuizAnswers) {
+    setPhase("building");
+    setBuildLine(0);
+    window.setTimeout(() => setBuildLine(1), 650);
+    window.setTimeout(() => setBuildLine(2), 1300);
+
+    const localResult = buildQuizResult(answers);
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, result: localResult }));
+    } catch {
+      // Private browsing can block storage. The plan still renders from memory.
+    }
+    window.setTimeout(() => {
+      setResult(localResult);
+      setPhase("results");
+    }, 2000);
+  }
+
+  function goNext() {
+    setError("");
+    if (step < 5) {
+      if (step === 4 && website.trim() && !normalizeWebsite(website)) {
+        setError("Enter a valid website, or skip this step.");
+        return;
+      }
+      setStep((current) => current + 1);
+      return;
+    }
+
+    if (!businessType || !goal || !spend) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Enter a valid email.");
+      return;
+    }
+    if (!/^[+()\d\s.-]{7,24}$/.test(phone.trim())) {
+      setError("Enter a valid phone number.");
+      return;
+    }
+    const answers: QuizAnswers = {
+      businessType,
+      goal,
+      channels,
+      spend,
+      website: website.trim() ? normalizeWebsite(website) : "",
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+    };
+    finish(answers);
+  }
+
+  if (phase === "building") {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-4 text-center">
+        <div className="relative grid h-24 w-24 place-items-center">
+          <span className="pulse-ring absolute inset-0 rounded-full border border-emerald/50" />
+          <span className="h-14 w-14 rounded-full bg-emerald/20 ring-1 ring-emerald/40" />
+        </div>
+        <h1 className="font-display mt-8 text-3xl font-semibold">Building your Brand DNA & 30-Day Plan...</h1>
+        <p className="mt-3 text-slate">{BUILD_LINES[buildLine]}</p>
+      </main>
+    );
+  }
+
+  if (phase === "results" && result) {
+    return (
+      <main className="mx-auto min-h-screen max-w-3xl px-4 py-8 sm:px-6">
+        <div className="mb-8 flex items-center justify-between">
+          <Logo />
+          <Link href="/" className="text-sm text-slate hover:text-ink">
+            Back to site
+          </Link>
+        </div>
+        <p className="eyebrow">Your draft plan</p>
+        <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+          {result.brandName}: Brand DNA and a 30-day start
+        </h1>
+        <p className="mt-4 text-sm leading-6 text-slate">{result.brandDna}</p>
+
+        <section className="card mt-6 rounded-3xl p-5">
+          <h2 className="font-display text-xl font-semibold">Brand DNA</h2>
+          <dl className="mt-4 space-y-3 text-sm leading-6">
+            <div>
+              <dt className="text-cyan">Tone</dt>
+              <dd className="text-slate">{result.tone}</dd>
+            </div>
+            <div>
+              <dt className="text-cyan">Audience</dt>
+              <dd className="text-slate">{result.audience}</dd>
+            </div>
+            <div>
+              <dt className="text-cyan">Offer</dt>
+              <dd className="text-slate">{result.offer}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="card mt-4 rounded-3xl p-5 ring-1 ring-emerald/40">
+          <p className="text-sm font-semibold text-emerald">Recommended tier</p>
+          <h2 className="font-display mt-2 text-2xl font-semibold">
+            {result.tierName} · {result.tierPrice}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-slate">{result.tierReason}</p>
+        </section>
+
+        <section className="mt-6">
+          <h2 className="font-display text-xl font-semibold">Three sample ideas</h2>
+          <p className="mt-2 text-sm text-slate">Drafts for your business type and goal. The live versions get written after we lock Brand DNA.</p>
+          <div className="mt-4 space-y-3">
+            {result.ideas.map((idea) => (
+              <article key={idea.title} className="card rounded-2xl p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan">{idea.channel}</p>
+                <h3 className="mt-2 font-semibold">{idea.title}</h3>
+                <p className="mt-1 text-sm leading-6 text-slate">{idea.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <button type="button" className="btn-primary inline-flex" onClick={() => setBooking("call")}>
+            Book Your Free 15-Min Strategy Call
+          </button>
+          <button type="button" className="btn-ghost inline-flex" onClick={() => setBooking("start")}>
+            Start With {result.tierName}
+          </button>
+        </div>
+
+        <BookingSheet
+          open={booking !== null}
+          title={booking === "start" ? `Start With ${result.tierName}` : "Book Your Free 15-Min Strategy Call"}
+          tier={result.tierName}
+          name={name}
+          email={email}
+          phone={phone}
+          onClose={() => setBooking(null)}
+        />
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col px-4 py-6 sm:px-6">
+      <div className="mb-6 flex items-center justify-between">
+        <Logo />
+        <Link href="/" className="text-sm text-slate hover:text-ink">
+          Exit
+        </Link>
+      </div>
+      <div className="mb-6">
+        <div className="mb-2 flex items-center justify-between text-xs text-slate">
+          <span>Step {step + 1} of 6</span>
+          <span>{progress}%</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full bg-emerald transition-all" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      <div className="rise flex-1" key={step}>
+        {step === 0 && (
+          <Question title="What kind of business do you run?">
+            {BUSINESS_TYPES.map((option) => (
+              <Choice key={option} selected={businessType === option} onClick={() => setBusinessType(option)}>
+                {option}
+              </Choice>
+            ))}
+          </Question>
+        )}
+        {step === 1 && (
+          <Question title="What’s your #1 goal for the next 90 days?">
+            {GOALS.map((option) => (
+              <Choice key={option} selected={goal === option} onClick={() => setGoal(option)}>
+                {option}
+              </Choice>
+            ))}
+          </Question>
+        )}
+        {step === 2 && (
+          <Question title="Which channels do you want on autopilot?" hint="Select every channel you want covered.">
+            {CHANNELS.map((option) => (
+              <Choice key={option} selected={channels.includes(option)} onClick={() => toggleChannel(option)}>
+                {option}
+              </Choice>
+            ))}
+          </Question>
+        )}
+        {step === 3 && (
+          <Question title="How much are you spending on marketing right now?">
+            {SPEND_BANDS.map((option) => (
+              <Choice key={option} selected={spend === option} onClick={() => setSpend(option)}>
+                {option}
+              </Choice>
+            ))}
+          </Question>
+        )}
+        {step === 4 && (
+          <Question title="Paste your website URL" hint="Optional. We will carry it into your plan.">
+            <input
+              className="field"
+              placeholder="yourbrand.com"
+              value={website}
+              onChange={(event) => setWebsite(event.target.value)}
+              inputMode="url"
+              autoComplete="url"
+            />
+            <button
+              type="button"
+              className="mt-3 text-sm text-slate underline-offset-4 hover:text-ink hover:underline"
+              onClick={() => {
+                setWebsite("");
+                setError("");
+                setStep(5);
+              }}
+            >
+              Skip — I don’t have a site yet
+            </button>
+          </Question>
+        )}
+        {step === 5 && (
+          <Question title="Where should we send your custom Brand DNA & 30-Day Plan?">
+            <div className="space-y-3">
+              <input className="field" placeholder="Name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
+              <input className="field" placeholder="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
+              <input className="field" placeholder="Phone" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" />
+              <p className="text-xs leading-5 text-slate">
+                We use these details to send the plan and follow up about the strategy call. We do not sell them.
+              </p>
+            </div>
+          </Question>
+        )}
+      </div>
+
+      {error ? <p className="mt-3 text-sm text-rose-300">{error}</p> : null}
+
+      <div className="mt-6 flex gap-3 pb-4">
+        {step > 0 ? (
+          <button type="button" className="btn-ghost inline-flex flex-1" onClick={() => setStep((current) => current - 1)}>
+            Back
+          </button>
+        ) : null}
+        <button type="button" className="btn-primary inline-flex flex-[2]" disabled={!canContinue()} onClick={goNext}>
+          {step === 5 ? "See my plan →" : "Continue →"}
+        </button>
+      </div>
+    </main>
+  );
+}
+
+function Question({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section>
+      <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
+      {hint ? <p className="mt-2 text-sm text-slate">{hint}</p> : null}
+      <div className="mt-6 space-y-3">{children}</div>
+    </section>
+  );
+}
+
+function Choice({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex min-h-14 w-full items-center rounded-2xl border px-4 py-3 text-left text-base font-medium transition ${
+        selected ? "border-emerald bg-emerald/10 text-ink" : "border-line bg-charcoal text-ink"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}

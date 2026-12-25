@@ -1,0 +1,69 @@
+"use client";
+
+import Link from "next/link";
+
+import { useState } from "react";
+import { Logo } from "./Logo";
+
+const LINKS = [
+  { href: "/#how-it-works", label: "How It Works" },
+  { href: "/#channels", label: "Channels" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
+];
+
+export function Navbar() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-obsidian/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Logo />
+        <nav className="hidden items-center gap-7 text-sm text-slate md:flex">
+          {LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="transition hover:text-ink">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link href="/quiz/marketing" className="btn-primary hidden px-4 text-sm md:inline-flex">
+            Take the 60-Second Quiz →
+          </Link>
+          <button
+            type="button"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line md:hidden"
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className="sr-only">Menu</span>
+            <span className="flex flex-col gap-1.5">
+              <span className="block h-0.5 w-4 bg-ink" />
+              <span className="block h-0.5 w-4 bg-ink" />
+            </span>
+          </button>
+        </div>
+      </div>
+      {open && (
+        <div className="border-t border-line px-4 py-4 md:hidden">
+          <div className="flex flex-col gap-3">
+            {LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-xl px-2 py-2 text-base text-ink"
+                onClick={() => setOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link href="/quiz/marketing" className="btn-primary mt-1 inline-flex" onClick={() => setOpen(false)}>
+              Take the 60-Second Quiz →
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
