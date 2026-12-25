@@ -9,6 +9,8 @@ type QueueItem = {
   channel: string;
   title: string;
   detail: string;
+  image: string;
+  alt: string;
 };
 
 const ITEMS: QueueItem[] = [
@@ -17,18 +19,24 @@ const ITEMS: QueueItem[] = [
     channel: "Meta ad",
     title: "Weekend offer, one tap to book",
     detail: "Primary text, headline, and a 15-second cut ready for review.",
+    image: "/images/brunch-table.jpg",
+    alt: "Restaurant plate styled for a weekend Meta ad",
   },
   {
     id: "reel",
     channel: "Instagram Reel",
     title: "Behind the work, 12 seconds",
     detail: "Hook, three shots, and a caption in your voice.",
+    image: "/images/cafe-latte.jpg",
+    alt: "Coffee cups raised for an Instagram Reel still",
   },
   {
     id: "email",
     channel: "Email campaign",
     title: "Thursday note to past customers",
     detail: "Subject line, preview text, and a short body with one CTA.",
+    image: "/images/bakery-counter.jpg",
+    alt: "Bakery case used as an email campaign header",
   },
 ];
 
@@ -42,12 +50,12 @@ export function ApprovalMockup() {
   const approvedCount = Object.values(status).filter((value) => value === "approved").length;
 
   return (
-    <div className="relative mx-auto w-full max-w-[340px]">
-      <div className="absolute -inset-6 rounded-[40px] bg-emerald/10 blur-2xl" aria-hidden="true" />
-      <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[#0a0e16] shadow-2xl">
+    <div className="relative mx-auto w-full max-w-[360px] overflow-x-clip">
+      <div className="pointer-events-none absolute inset-x-3 -inset-y-4 rounded-[40px] bg-amber/20 blur-2xl" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_24px_50px_rgba(80,48,24,0.12)]">
         <div className="flex items-center justify-between px-5 pb-2 pt-4 text-[11px] text-slate">
           <span>9:41</span>
-          <span className="h-4 w-20 rounded-full bg-white/10" />
+          <span className="h-4 w-20 rounded-full bg-warm" />
           <span>LTE</span>
         </div>
         <div className="px-4 pb-5">
@@ -62,46 +70,49 @@ export function ApprovalMockup() {
             {ITEMS.map((item) => {
               const state = status[item.id];
               return (
-                <article key={item.id} className="rounded-2xl border border-line bg-charcoal p-3.5">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-cyan/10 px-2 py-0.5 text-[11px] font-semibold text-cyan">
-                      {item.channel}
-                    </span>
-                    <span className="text-[11px] text-slate">
-                      {state === "approved" ? "Approved" : state === "edit" ? "Edit requested" : "Needs you"}
-                    </span>
-                  </div>
-                  <h3 className="text-sm font-semibold text-ink">{item.title}</h3>
-                  <p className="mt-1 text-xs leading-5 text-slate">{item.detail}</p>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      className={`min-h-11 rounded-xl text-sm font-semibold ${
-                        state === "approved" ? "bg-emerald text-[#042f22]" : "bg-emerald/15 text-emerald"
-                      }`}
-                      onClick={() =>
-                        setStatus((current) => ({
-                          ...current,
-                          [item.id]: current[item.id] === "approved" ? "queued" : "approved",
-                        }))
-                      }
-                    >
-                      {state === "approved" ? "Approved ✓" : "Approve ✓"}
-                    </button>
-                    <button
-                      type="button"
-                      className={`min-h-11 rounded-xl text-sm font-semibold ${
-                        state === "edit" ? "bg-white/10 text-ink" : "border border-line text-slate"
-                      }`}
-                      onClick={() =>
-                        setStatus((current) => ({
-                          ...current,
-                          [item.id]: current[item.id] === "edit" ? "queued" : "edit",
-                        }))
-                      }
-                    >
-                      {state === "edit" ? "Edit noted" : "Edit"}
-                    </button>
+                <article key={item.id} className="overflow-hidden rounded-2xl border border-line bg-warm">
+                  <img src={item.image} alt={item.alt} className="photo h-24" />
+                  <div className="p-3.5">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-coral/10 px-2 py-0.5 text-[11px] font-semibold text-coral">
+                        {item.channel}
+                      </span>
+                      <span className="text-[11px] text-slate">
+                        {state === "approved" ? "Approved" : state === "edit" ? "Edit requested" : "Needs you"}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-semibold text-ink">{item.title}</h3>
+                    <p className="mt-1 text-xs leading-5 text-slate">{item.detail}</p>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        className={`min-h-11 rounded-xl text-sm font-semibold ${
+                          state === "approved" ? "bg-emerald text-white" : "bg-emerald/15 text-emerald"
+                        }`}
+                        onClick={() =>
+                          setStatus((current) => ({
+                            ...current,
+                            [item.id]: current[item.id] === "approved" ? "queued" : "approved",
+                          }))
+                        }
+                      >
+                        {state === "approved" ? "Approved ✓" : "Approve ✓"}
+                      </button>
+                      <button
+                        type="button"
+                        className={`min-h-11 rounded-xl text-sm font-semibold ${
+                          state === "edit" ? "bg-coral/10 text-coral" : "border border-line bg-surface text-slate"
+                        }`}
+                        onClick={() =>
+                          setStatus((current) => ({
+                            ...current,
+                            [item.id]: current[item.id] === "edit" ? "queued" : "edit",
+                          }))
+                        }
+                      >
+                        {state === "edit" ? "Edit noted" : "Edit"}
+                      </button>
+                    </div>
                   </div>
                 </article>
               );

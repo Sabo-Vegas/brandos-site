@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { QuizFunnel } from "@/components/QuizFunnel";
 
 export const metadata: Metadata = {
-  title: "BrandOS quiz — Brand DNA and a 30-day plan",
-  description: "Answer six questions and get a draft Brand DNA, a recommended BrandOS tier, and three sample ideas.",
+  title: "BrandOS quiz — Your custom 30-day growth plan",
+  description: "Answer six questions and get a draft Brand DNA, a recommended BrandOS tier, and sample posts and ads for your business.",
 };
 
 export default function MarketingQuizPage() {

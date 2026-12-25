@@ -95,7 +95,7 @@ export function BookingSheet({ open, title, tier, name, email, phone, onClose }:
               value={form.note}
               onChange={(event) => setForm({ ...form, note: event.target.value })}
             />
-            {error ? <p className="text-sm text-rose-300">{error}</p> : null}
+            {error ? <p className="text-sm text-coral">{error}</p> : null}
             <button type="submit" className="btn-primary inline-flex w-full" disabled={pending}>
               {pending ? "Sending…" : "Request the call →"}
             </button>

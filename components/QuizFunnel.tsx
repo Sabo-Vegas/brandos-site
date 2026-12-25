@@ -30,6 +30,21 @@ const BUILD_LINES = [
   "Matching a 30-day plan",
 ];
 
+const BUSINESS_CHEERS: Record<BusinessType, string> = {
+  "Local Service / Brick & Mortar": "Great choice—local businesses see the fastest wins here.",
+  "E-commerce / Online Brand": "Nice—product photos and Reels can do a lot of the selling.",
+  "Hospitality / Events": "Perfect—dated offers fill tables, tickets, and weekends.",
+  "B2B / Agency / SaaS": "Good—clear offers and booked calls are the win here.",
+  Other: "We'll shape the first 30 days around what you actually sell.",
+};
+
+const GOAL_CHEERS: Record<Goal, string> = {
+  "More leads & booked calls": "Nice—we'll map out your first 30 days around booked calls.",
+  "More online sales": "Nice—we'll map out your first 30 days around checkout.",
+  "Consistent social presence": "Nice—we'll map out a consistent first month of posts.",
+  "Lower ad costs / better ROAS": "Nice—we'll map out the first 30 days around wasted spend.",
+};
+
 export function QuizFunnel() {
   const searchParams = useSearchParams();
   const presetUrl = searchParams.get("url") ?? "";
@@ -50,6 +65,17 @@ export function QuizFunnel() {
   const [booking, setBooking] = useState<"call" | "start" | null>(null);
 
   const progress = useMemo(() => Math.round(((step + 1) / 6) * 100), [step]);
+  const cheer = useMemo(() => {
+    if (step === 0 && businessType) return BUSINESS_CHEERS[businessType];
+    if (step === 1 && goal) return GOAL_CHEERS[goal];
+    if (step === 2 && channels.length > 0) {
+      return "Nice—we'll map out your first 30 days around this.";
+    }
+    if (step === 3 && spend) return "Got it. We'll recommend a tier that matches this spend.";
+    if (step === 4 && website.trim()) return "We'll carry this site into your Brand DNA.";
+    if (step === 5 && name.trim()) return "Almost there—your 30-day plan is next.";
+    return "";
+  }, [step, businessType, goal, channels.length, spend, website, name]);
 
   function toggleChannel(channel: Channel) {
     setChannels((current) =>
@@ -121,10 +147,12 @@ export function QuizFunnel() {
     return (
       <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-4 text-center">
         <div className="relative grid h-24 w-24 place-items-center">
-          <span className="pulse-ring absolute inset-0 rounded-full border border-emerald/50" />
-          <span className="h-14 w-14 rounded-full bg-emerald/20 ring-1 ring-emerald/40" />
+          <span className="pulse-ring absolute inset-0 rounded-full border border-coral/50" />
+          <span className="h-14 w-14 rounded-full bg-amber/30 ring-1 ring-coral/40" />
         </div>
-        <h1 className="font-display mt-8 text-3xl font-semibold">Building your Brand DNA & 30-Day Plan...</h1>
+        <h1 className="font-display mt-8 text-3xl font-semibold">
+          Building your Brand DNA & 30-Day Growth Plan...
+        </h1>
         <p className="mt-3 text-slate">{BUILD_LINES[buildLine]}</p>
       </main>
     );
@@ -139,25 +167,36 @@ export function QuizFunnel() {
             Back to site
           </Link>
         </div>
-        <p className="eyebrow">Your draft plan</p>
-        <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {result.brandName}: Brand DNA and a 30-day start
-        </h1>
-        <p className="mt-4 text-sm leading-6 text-slate">{result.brandDna}</p>
+        <div className="celebrate overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_18px_40px_rgba(80,48,24,0.08)]">
+          <img
+            src="/images/office-collab.jpg"
+            alt="Two colleagues celebrating after reviewing a growth plan"
+            className="photo h-44 sm:h-52"
+          />
+          <div className="p-5 sm:p-6">
+            <p className="inline-flex rounded-full bg-emerald/15 px-3 py-1 text-xs font-semibold text-emerald">
+              Your 30-day growth plan is ready
+            </p>
+            <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+              {result.brandName}: Brand DNA and a 30-day start
+            </h1>
+            <p className="mt-4 text-sm leading-6 text-slate">{result.brandDna}</p>
+          </div>
+        </div>
 
         <section className="card mt-6 rounded-3xl p-5">
           <h2 className="font-display text-xl font-semibold">Brand DNA</h2>
           <dl className="mt-4 space-y-3 text-sm leading-6">
             <div>
-              <dt className="text-cyan">Tone</dt>
+              <dt className="font-semibold text-coral">Tone</dt>
               <dd className="text-slate">{result.tone}</dd>
             </div>
             <div>
-              <dt className="text-cyan">Audience</dt>
+              <dt className="font-semibold text-coral">Audience</dt>
               <dd className="text-slate">{result.audience}</dd>
             </div>
             <div>
-              <dt className="text-cyan">Offer</dt>
+              <dt className="font-semibold text-coral">Offer</dt>
               <dd className="text-slate">{result.offer}</dd>
             </div>
           </dl>
@@ -172,14 +211,19 @@ export function QuizFunnel() {
         </section>
 
         <section className="mt-6">
-          <h2 className="font-display text-xl font-semibold">Three sample ideas</h2>
-          <p className="mt-2 text-sm text-slate">Drafts for your business type and goal. The live versions get written after we lock Brand DNA.</p>
+          <h2 className="font-display text-xl font-semibold">Sample posts and ads for your first 30 days</h2>
+          <p className="mt-2 text-sm text-slate">
+            Drafts for your business type and goal. The live versions get written after we lock Brand DNA.
+          </p>
           <div className="mt-4 space-y-3">
             {result.ideas.map((idea) => (
-              <article key={idea.title} className="card rounded-2xl p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan">{idea.channel}</p>
-                <h3 className="mt-2 font-semibold">{idea.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-slate">{idea.body}</p>
+              <article key={idea.title} className="card overflow-hidden rounded-2xl">
+                <img src={idea.image} alt={idea.alt} className="photo h-40" />
+                <div className="p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-coral">{idea.channel}</p>
+                  <h3 className="mt-2 font-semibold">{idea.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-slate">{idea.body}</p>
+                </div>
               </article>
             ))}
           </div>
@@ -216,12 +260,17 @@ export function QuizFunnel() {
         </Link>
       </div>
       <div className="mb-6">
-        <div className="mb-2 flex items-center justify-between text-xs text-slate">
-          <span>Step {step + 1} of 6</span>
+        <div className="mb-2 flex items-center justify-between gap-3 text-xs text-slate">
+          <span>
+            Step {step + 1} of 6 — Let&apos;s build your growth plan
+          </span>
           <span>{progress}%</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-emerald transition-all" style={{ width: `${progress}%` }} />
+        <div className="h-2 overflow-hidden rounded-full bg-[#f0e8df]">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-coral to-amber transition-all"
+            style={{ width: `${progress}%` }}
+          />
         </div>
       </div>
 
@@ -299,7 +348,8 @@ export function QuizFunnel() {
         )}
       </div>
 
-      {error ? <p className="mt-3 text-sm text-rose-300">{error}</p> : null}
+      {cheer ? <p className="mt-4 rounded-2xl bg-emerald/10 px-4 py-3 text-sm font-medium text-emerald">{cheer}</p> : null}
+      {error ? <p className="mt-3 text-sm text-coral">{error}</p> : null}
 
       <div className="mt-6 flex gap-3 pb-4">
         {step > 0 ? (
@@ -343,13 +393,7 @@ function Choice({
   children: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex min-h-14 w-full items-center rounded-2xl border px-4 py-3 text-left text-base font-medium transition ${
-        selected ? "border-emerald bg-emerald/10 text-ink" : "border-line bg-charcoal text-ink"
-      }`}
-    >
+    <button type="button" onClick={onClick} aria-pressed={selected} className="choice">
       {children}
     </button>
   );

@@ -26,7 +26,7 @@ The quiz and strategy-call form keep their answers in the browser. There is no s
 
 ## What is included
 
-- Landing page with approval mockup, channels, pricing, and FAQ
-- Six-step quiz at `/quiz/marketing`, including `?url=` from the homepage
+- Landing page with a looping showcase video, real photography, approval mockup, channels, pricing, and FAQ
+- Six-step quiz at `/quiz/marketing`, including `?url=` from the homepage, ending in a 30-day growth plan
 
 Contact: hello@brandos.ai

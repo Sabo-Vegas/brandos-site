@@ -48,6 +48,8 @@ export type SampleIdea = {
   channel: string;
   title: string;
   body: string;
+  image: string;
+  alt: string;
 };
 
 export type QuizResult = {
@@ -211,16 +213,22 @@ function ideasFor(answers: QuizAnswers, brandName: string): SampleIdea[] {
         channel: "Meta ad",
         title: `${site}: booked this week`,
         body: `A 15-second ad with the neighborhood, the job, and one CTA: “Get a time this week.” Built for ${goal.toLowerCase()}.`,
+        image: "/images/founder-shop.jpg",
+        alt: "A shop owner smiling with a customer at checkout",
       },
       {
         channel: "Instagram Reel",
         title: "Before the truck leaves",
         body: "A phone-shot Reel of the work in progress, captioned with the service area and a booking link.",
+        image: "/images/retail-smile.jpg",
+        alt: "A customer paying with a phone at a local shop counter",
       },
       {
         channel: "Email",
         title: "You asked. Here’s the next step.",
         body: "A short follow-up for people who called or filled the form and have not booked yet.",
+        image: "/images/bakery-counter.jpg",
+        alt: "A bakery display case used as a follow-up email header",
       },
     ];
   }
@@ -231,16 +239,22 @@ function ideasFor(answers: QuizAnswers, brandName: string): SampleIdea[] {
         channel: "Meta ad",
         title: `${site} hero product, one promise`,
         body: "A product ad that leads with the outcome, the price or offer, and a single shop-now button.",
+        image: "/images/product-watch.jpg",
+        alt: "A product watch photographed for a shop-now ad",
       },
       {
         channel: "Reel",
         title: "Three ways customers use it",
         body: "A fast cut of real use cases, written to stop the scroll and send people to the product page.",
+        image: "/images/boutique-rack.jpg",
+        alt: "A boutique rack of new arrivals styled as a Reel still",
       },
       {
         channel: "Email",
         title: "Checkout stalled",
         body: "An abandoned-checkout note with the product, the objection, and a clean return link. No fake urgency.",
+        image: "/images/storefront.jpg",
+        alt: "A clothing boutique interior used in a checkout follow-up email",
       },
     ];
   }
@@ -251,16 +265,22 @@ function ideasFor(answers: QuizAnswers, brandName: string): SampleIdea[] {
         channel: "Meta ad",
         title: "This weekend at " + site,
         body: "A dated ad with the room, the menu or lineup, and a reserve button.",
+        image: "/images/brunch-table.jpg",
+        alt: "A plated dinner used as a weekend Meta ad creative",
       },
       {
         channel: "Carousel",
         title: "The night, in five frames",
         body: "Arrival, the room, the plate or the stage, a guest moment, and how to book.",
+        image: "/images/restaurant-room.jpg",
+        alt: "A restaurant dining room used in a five-frame carousel",
       },
       {
         channel: "Email",
         title: "Tables left for Saturday",
         body: "A short note to past guests with the date, the offer, and a booking link.",
+        image: "/images/cocktail-bar.jpg",
+        alt: "A warmly lit bar used as an email campaign header",
       },
     ];
   }
@@ -271,16 +291,22 @@ function ideasFor(answers: QuizAnswers, brandName: string): SampleIdea[] {
         channel: "LinkedIn / Meta ad",
         title: `${site}: the expensive weekly leak`,
         body: "An ad that names the operational problem, the cost of leaving it alone, and a call CTA.",
+        image: "/images/analytics-desk.jpg",
+        alt: "A laptop showing campaign analytics on a desk",
       },
       {
         channel: "Carousel",
         title: "How a week with us actually runs",
         body: "Five slides: the mess, the workflow, the approval step, the output, and the call.",
+        image: "/images/marketing-meeting.jpg",
+        alt: "A team mapping a weekly marketing plan on a wall of notes",
       },
       {
         channel: "Email",
         title: "After the demo request",
         body: "A three-note sequence: confirm the call, send one proof point, and recap what you will cover.",
+        image: "/images/laptop-work.jpg",
+        alt: "Hands pointing at a laptop during a follow-up after a demo request",
       },
     ];
   }
@@ -290,16 +316,22 @@ function ideasFor(answers: QuizAnswers, brandName: string): SampleIdea[] {
       channel: "Ad",
       title: `${site} offer, said plainly`,
       body: `One ad built around ${goal.toLowerCase()}, with a single next step.`,
+      image: "/images/cafe-latte.jpg",
+      alt: "Friends raising coffee cups, styled as an ad still",
     },
     {
       channel: "Social",
       title: "A week of posts in your voice",
       body: "Three posts that explain the offer, show the work, and invite a reply.",
+      image: "/images/florist-shop.jpg",
+      alt: "A hand-tied bouquet used as a social post photo",
     },
     {
       channel: "Email",
       title: "The follow-up you never send",
       body: "A short campaign for people who already raised a hand.",
+      image: "/images/bakery-bread.jpg",
+      alt: "Fresh bakery loaves used as an email header photo",
     },
   ];
 }
