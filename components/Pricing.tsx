@@ -84,7 +84,7 @@ export function Pricing() {
                 ))}
               </ul>
               <Link
-                href="/quiz/marketing"
+                href="/quiz/marketing/"
                 className={`mt-6 inline-flex ${plan.featured ? "btn-primary" : "btn-ghost"}`}
               >
                 {plan.featured ? "Start with Growth →" : `Ask about ${plan.name} →`}

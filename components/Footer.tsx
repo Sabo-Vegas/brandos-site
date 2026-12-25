@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BOOKING_URL, QUIZ_PATH } from "@/lib/leads";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -12,18 +13,21 @@ export function Footer() {
           </p>
         </div>
         <div className="flex flex-col gap-2 text-sm text-slate">
-          <Link href="/quiz/marketing" className="hover:text-ink">
+          <Link href={QUIZ_PATH} className="hover:text-ink">
             60-second quiz
           </Link>
+          <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
+            Book a 15-min strategy call
+          </a>
           <Link href="/#pricing" className="hover:text-ink">
             Pricing
           </Link>
           <Link href="/#faq" className="hover:text-ink">
             FAQ
           </Link>
-          <a href="mailto:hello@brandos.ai" className="hover:text-ink">
-            hello@brandos.ai
-          </a>
+          <Link href={QUIZ_PATH} className="hover:text-ink">
+            Get started
+          </Link>
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-4 pb-24 text-xs text-slate sm:px-6 md:pb-10">
