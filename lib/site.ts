@@ -1,4 +1,4 @@
-export const SITE_URL = "https://brandos-g7z2.onrender.com";
+export const SITE_URL = "https://brandos.webandappbuilders.com";
 export const SITE_NAME = "BrandOS";
 export const PHONE_DISPLAY = "(702) 908-3454";
 export const PHONE_TEL = "tel:+17029083454";

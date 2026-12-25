@@ -21,7 +21,7 @@ const FAQS = [
   },
   {
     q: "Can I cancel anytime?",
-    a: "Yes. Plans are month to month, with no long-term lock-in. You keep your content and your ad accounts.",
+    a: "Yes. Every plan is 50% off for the first 3 months, then the regular monthly rate. Plans stay month to month, with no long-term lock-in. You keep your content and your ad accounts.",
   },
 ];
 

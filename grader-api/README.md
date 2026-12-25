@@ -28,4 +28,4 @@ Create a Web Service with:
 - Start command: `npm start`
 - Health check path: `/health`
 
-CORS allows `https://brandos-g7z2.onrender.com` and localhost origins.
+CORS allows `https://brandos.webandappbuilders.com`, `https://brandos-g7z2.onrender.com`, and localhost origins.

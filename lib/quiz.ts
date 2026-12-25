@@ -1,3 +1,5 @@
+import { PLANS_BY_ID, formatPlanPrice, type PlanId } from "@/lib/plans";
+
 export const BUSINESS_TYPES = [
   "Local Service / Brick & Mortar",
   "E-commerce / Online Brand",
@@ -31,7 +33,7 @@ export type BusinessType = (typeof BUSINESS_TYPES)[number];
 export type Goal = (typeof GOALS)[number];
 export type Channel = (typeof CHANNELS)[number];
 export type SpendBand = (typeof SPEND_BANDS)[number];
-export type TierId = "starter" | "growth" | "scale";
+export type TierId = PlanId;
 
 export type QuizAnswers = {
   businessType: BusinessType;
@@ -61,29 +63,11 @@ export type QuizResult = {
   tier: TierId;
   tierName: string;
   tierPrice: string;
+  tierIntroPrice: string;
+  tierRegularPrice: string;
+  tierCheckoutUrl: string;
   tierReason: string;
   ideas: SampleIdea[];
-};
-
-export const TIERS: Record<
-  TierId,
-  { name: string; price: string; blurb: string }
-> = {
-  starter: {
-    name: "Starter",
-    price: "$499/mo",
-    blurb: "Social and email on a weekly approval queue.",
-  },
-  growth: {
-    name: "Growth",
-    price: "$899/mo",
-    blurb: "The full marketing department: ads, social, email, and SEO.",
-  },
-  scale: {
-    name: "Scale",
-    price: "$1,499/mo",
-    blurb: "Daily output, unlimited ad variants, and weekly strategy check-ins.",
-  },
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -340,7 +324,7 @@ export function buildQuizResult(answers: QuizAnswers): QuizResult {
   const brandName = brandFromWebsite(answers.website);
   const dna = dnaFor(answers.businessType, answers.goal);
   const recommendation = recommendTier(answers);
-  const tier = TIERS[recommendation.tier];
+  const tier = PLANS_BY_ID[recommendation.tier];
   const siteBit = answers.website
     ? `We will read ${new URL(answers.website).hostname.replace(/^www\./, "")} on the strategy call and lock the live Brand DNA from the actual site.`
     : "You skipped the website for now. We will build Brand DNA from a short call and whatever assets you already have.";
@@ -353,7 +337,10 @@ export function buildQuizResult(answers: QuizAnswers): QuizResult {
     offer: dna.offer,
     tier: recommendation.tier,
     tierName: tier.name,
-    tierPrice: tier.price,
+    tierPrice: formatPlanPrice(tier),
+    tierIntroPrice: `${tier.introPrice}/mo`,
+    tierRegularPrice: `${tier.regularPrice}/mo`,
+    tierCheckoutUrl: tier.checkoutUrl,
     tierReason: recommendation.reason,
     ideas: ideasFor(answers, brandName),
   };
