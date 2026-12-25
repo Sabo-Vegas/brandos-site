@@ -262,14 +262,15 @@ export function QuizFunnel() {
           <p className="text-sm font-semibold text-emerald">Recommended tier</p>
           <h2 className="font-display mt-2 text-2xl font-semibold">{result.tierName}</h2>
           <p className="mt-3 inline-flex w-fit rounded-full bg-coral/10 px-2.5 py-1 text-xs font-semibold text-coral">
-            50% off intro
+            First 10 Founding Clients — 90-Day Intro Rate
           </p>
-          <p className="mt-2 font-display text-3xl font-semibold">
+          <p className="mt-3 text-lg font-medium text-slate line-through">{result.tierRegularPrice}</p>
+          <p className="mt-1 font-display text-3xl font-bold">
             {result.tierIntroPrice}
-            <span className="text-base font-medium text-slate"> first 3 months</span>
+            <span className="text-base font-medium text-slate"> intro rate</span>
           </p>
           <p className="mt-2 text-sm leading-6 text-slate">
-            Then {result.tierRegularPrice}. Cancel anytime.
+            for your first 3 months, then {result.tierRegularPrice} — cancel anytime
           </p>
           <p className="mt-2 text-sm leading-6 text-slate">{result.tierReason}</p>
           <a
