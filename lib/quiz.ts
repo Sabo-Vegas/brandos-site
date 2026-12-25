@@ -406,20 +406,3 @@ export function parseQuizPayload(input: unknown): { ok: true; answers: QuizAnswe
   };
 }
 
-export function parseBookingPayload(
-  input: unknown,
-): { ok: true; name: string; email: string; phone: string; tier: string; note: string } | { ok: false; error: string } {
-  if (!input || typeof input !== "object") return { ok: false, error: "Send the booking as JSON." };
-  const body = input as Record<string, unknown>;
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-  const tier = typeof body.tier === "string" ? body.tier.trim().slice(0, 40) : "";
-  const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
-
-  if (name.length < 1 || name.length > 80) return { ok: false, error: "Enter your name." };
-  if (!EMAIL_RE.test(email) || email.length > 120) return { ok: false, error: "Enter a valid email." };
-  if (phone && !PHONE_RE.test(phone)) return { ok: false, error: "Enter a valid phone number." };
-
-  return { ok: true, name, email, phone, tier, note };
-}

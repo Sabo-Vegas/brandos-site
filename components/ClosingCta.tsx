@@ -13,7 +13,7 @@ export function ClosingCta() {
             <p className="mt-3 max-w-xl text-slate">
               The 60-second quiz returns a draft Brand DNA, a recommended tier, and sample posts and ads for your kind of business.
             </p>
-            <Link href="/quiz/marketing" className="btn-primary mt-6 inline-flex">
+            <Link href="/quiz/marketing/" className="btn-primary mt-6 inline-flex">
               See Your Custom 30-Day Growth Plan Free →
             </Link>
             <p className="mt-3 text-sm text-slate">Takes 60 seconds · No credit card · Built around your business</p>

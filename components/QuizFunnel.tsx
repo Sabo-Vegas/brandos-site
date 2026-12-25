@@ -4,6 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
+  BOOKING_URL,
+  leadMailtoHref,
+  submitMarketingLead,
+} from "@/lib/leads";
+import {
   BUSINESS_TYPES,
   CHANNELS,
   GOALS,
@@ -17,7 +22,6 @@ import {
   type QuizResult,
   type SpendBand,
 } from "@/lib/quiz";
-import { BookingSheet } from "./BookingSheet";
 import { Logo } from "./Logo";
 
 const STORAGE_KEY = "brandos-quiz-result";
@@ -53,6 +57,8 @@ export function QuizFunnel() {
   const [phase, setPhase] = useState<Phase>("quiz");
   const [buildLine, setBuildLine] = useState(0);
   const [error, setError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [businessType, setBusinessType] = useState<BusinessType | "">("");
   const [goal, setGoal] = useState<Goal | "">("");
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -61,8 +67,9 @@ export function QuizFunnel() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [honey, setHoney] = useState("");
+  const [answers, setAnswers] = useState<QuizAnswers | null>(null);
   const [result, setResult] = useState<QuizResult | null>(null);
-  const [booking, setBooking] = useState<"call" | "start" | null>(null);
 
   const progress = useMemo(() => Math.round(((step + 1) / 6) * 100), [step]);
   const cheer = useMemo(() => {
@@ -84,6 +91,7 @@ export function QuizFunnel() {
   }
 
   function canContinue(): boolean {
+    if (submitting) return false;
     if (step === 0) return Boolean(businessType);
     if (step === 1) return Boolean(goal);
     if (step === 2) return channels.length > 0;
@@ -92,26 +100,51 @@ export function QuizFunnel() {
     return name.trim().length > 0 && email.trim().length > 0 && phone.trim().length > 0;
   }
 
-  function finish(answers: QuizAnswers) {
+  function revealPlan(nextAnswers: QuizAnswers, localResult: QuizResult) {
     setPhase("building");
     setBuildLine(0);
     window.setTimeout(() => setBuildLine(1), 650);
     window.setTimeout(() => setBuildLine(2), 1300);
 
-    const localResult = buildQuizResult(answers);
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, result: localResult }));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: nextAnswers, result: localResult }));
     } catch {
       // Private browsing can block storage. The plan still renders from memory.
     }
     window.setTimeout(() => {
+      setAnswers(nextAnswers);
       setResult(localResult);
       setPhase("results");
     }, 2000);
   }
 
-  function goNext() {
+  async function submitLead(nextAnswers: QuizAnswers) {
+    if (honey.trim()) {
+      setSubmitError("We could not send your details. Please try again.");
+      return;
+    }
+
+    setSubmitting(true);
     setError("");
+    setSubmitError("");
+
+    const localResult = buildQuizResult(nextAnswers);
+    const delivery = await submitMarketingLead(nextAnswers, localResult);
+    setSubmitting(false);
+
+    if (!delivery.ok) {
+      setAnswers(nextAnswers);
+      setResult(localResult);
+      setSubmitError(delivery.error);
+      return;
+    }
+
+    revealPlan(nextAnswers, localResult);
+  }
+
+  async function goNext() {
+    setError("");
+    setSubmitError("");
     if (step < 5) {
       if (step === 4 && website.trim() && !normalizeWebsite(website)) {
         setError("Enter a valid website, or skip this step.");
@@ -130,7 +163,7 @@ export function QuizFunnel() {
       setError("Enter a valid phone number.");
       return;
     }
-    const answers: QuizAnswers = {
+    const nextAnswers: QuizAnswers = {
       businessType,
       goal,
       channels,
@@ -140,7 +173,7 @@ export function QuizFunnel() {
       email: email.trim(),
       phone: phone.trim(),
     };
-    finish(answers);
+    await submitLead(nextAnswers);
   }
 
   if (phase === "building") {
@@ -167,7 +200,8 @@ export function QuizFunnel() {
             Back to site
           </Link>
         </div>
-        <div className="celebrate overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_18px_40px_rgba(80,48,24,0.08)]">
+
+        <section className="celebrate overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_18px_40px_rgba(80,48,24,0.08)]">
           <img
             src="/images/office-collab.jpg"
             alt="Two colleagues celebrating after reviewing a growth plan"
@@ -175,17 +209,39 @@ export function QuizFunnel() {
           />
           <div className="p-5 sm:p-6">
             <p className="inline-flex rounded-full bg-emerald/15 px-3 py-1 text-xs font-semibold text-emerald">
-              Your 30-day growth plan is ready
+              Lead received
             </p>
             <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-              {result.brandName}: Brand DNA and a 30-day start
+              Your custom BrandOS growth plan is on the way
             </h1>
-            <p className="mt-4 text-sm leading-6 text-slate">{result.brandDna}</p>
+            <p className="mt-4 text-sm leading-6 text-slate">
+              We have your answers, contact details, and a draft of {result.brandName}&apos;s first 30 days.
+              Grab a time if you want to walk through the plan live.
+            </p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <a
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary inline-flex"
+              >
+                Book Your Free 15-Min Strategy Call
+              </a>
+              <a
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost inline-flex"
+              >
+                Start With {result.tierName}
+              </a>
+            </div>
           </div>
-        </div>
+        </section>
 
         <section className="card mt-6 rounded-3xl p-5">
           <h2 className="font-display text-xl font-semibold">Brand DNA</h2>
+          <p className="mt-3 text-sm leading-6 text-slate">{result.brandDna}</p>
           <dl className="mt-4 space-y-3 text-sm leading-6">
             <div>
               <dt className="font-semibold text-coral">Tone</dt>
@@ -229,24 +285,16 @@ export function QuizFunnel() {
           </div>
         </section>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2">
-          <button type="button" className="btn-primary inline-flex" onClick={() => setBooking("call")}>
+        <div className="mt-8">
+          <a
+            href={BOOKING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary inline-flex w-full sm:w-auto"
+          >
             Book Your Free 15-Min Strategy Call
-          </button>
-          <button type="button" className="btn-ghost inline-flex" onClick={() => setBooking("start")}>
-            Start With {result.tierName}
-          </button>
+          </a>
         </div>
-
-        <BookingSheet
-          open={booking !== null}
-          title={booking === "start" ? `Start With ${result.tierName}` : "Book Your Free 15-Min Strategy Call"}
-          tier={result.tierName}
-          name={name}
-          email={email}
-          phone={phone}
-          onClose={() => setBooking(null)}
-        />
       </main>
     );
   }
@@ -340,6 +388,17 @@ export function QuizFunnel() {
               <input className="field" placeholder="Name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
               <input className="field" placeholder="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
               <input className="field" placeholder="Phone" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" />
+              <label className="sr-only" htmlFor="company-website-confirm">
+                Company
+              </label>
+              <input
+                id="company-website-confirm"
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honey}
+                onChange={(event) => setHoney(event.target.value)}
+              />
               <p className="text-xs leading-5 text-slate">
                 We use these details to send the plan and follow up about the strategy call. We do not sell them.
               </p>
@@ -350,15 +409,36 @@ export function QuizFunnel() {
 
       {cheer ? <p className="mt-4 rounded-2xl bg-emerald/10 px-4 py-3 text-sm font-medium text-emerald">{cheer}</p> : null}
       {error ? <p className="mt-3 text-sm text-coral">{error}</p> : null}
+      {submitError ? (
+        <div className="mt-3 rounded-2xl border border-coral/30 bg-[#fff1ea] px-4 py-3 text-sm leading-6 text-ink">
+          <p>{submitError}</p>
+          <p className="mt-2 text-slate">
+            Retry below, or email the same details to{" "}
+            {answers && result ? (
+              <a className="font-semibold text-coral underline-offset-4 hover:underline" href={leadMailtoHref(answers, result)}>
+                our inbox
+              </a>
+            ) : (
+              "our inbox"
+            )}
+            .
+          </p>
+        </div>
+      ) : null}
 
       <div className="mt-6 flex gap-3 pb-4">
         {step > 0 ? (
-          <button type="button" className="btn-ghost inline-flex flex-1" onClick={() => setStep((current) => current - 1)}>
+          <button
+            type="button"
+            className="btn-ghost inline-flex flex-1"
+            disabled={submitting}
+            onClick={() => setStep((current) => current - 1)}
+          >
             Back
           </button>
         ) : null}
-        <button type="button" className="btn-primary inline-flex flex-[2]" disabled={!canContinue()} onClick={goNext}>
-          {step === 5 ? "See my plan →" : "Continue →"}
+        <button type="button" className="btn-primary inline-flex flex-[2]" disabled={!canContinue()} onClick={() => void goNext()}>
+          {step === 5 ? (submitting ? "Sending your plan…" : submitError ? "Retry sending →" : "See my plan →") : "Continue →"}
         </button>
       </div>
     </main>

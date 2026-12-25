@@ -28,7 +28,7 @@ export function Navbar() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/quiz/marketing" className="btn-primary hidden px-4 text-sm md:inline-flex">
+          <Link href="/quiz/marketing/" className="btn-primary hidden px-4 text-sm md:inline-flex">
             See Your Growth Plan →
           </Link>
           <button
@@ -59,7 +59,7 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link href="/quiz/marketing" className="btn-primary mt-1 inline-flex" onClick={() => setOpen(false)}>
+            <Link href="/quiz/marketing/" className="btn-primary mt-1 inline-flex" onClick={() => setOpen(false)}>
               See Your Growth Plan →
             </Link>
           </div>

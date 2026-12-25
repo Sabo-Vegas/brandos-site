@@ -14,7 +14,7 @@ export function Hero() {
     event.preventDefault();
     const trimmed = url.trim();
     if (!trimmed) {
-      router.push("/quiz/marketing");
+      router.push("/quiz/marketing/");
       return;
     }
     const normalized = normalizeWebsite(trimmed);
@@ -22,7 +22,7 @@ export function Hero() {
       setError("Enter a website like yourbrand.com");
       return;
     }
-    router.push(`/quiz/marketing?url=${encodeURIComponent(normalized)}`);
+    router.push(`/quiz/marketing/?url=${encodeURIComponent(normalized)}`);
   }
 
   return (
