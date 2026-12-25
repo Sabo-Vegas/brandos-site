@@ -29,12 +29,12 @@ export function Hero() {
     <section className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 lg:pt-14">
       <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
-          <p className="eyebrow">Done-for-you marketing that feels like a launch</p>
+          <p className="eyebrow">Las Vegas AI marketing agency</p>
           <h1 className="font-display mt-4 max-w-xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
             Your Whole Marketing Department. One&nbsp;Hire.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-slate sm:text-lg">
-            Paste your website. BrandOS plans, writes, and publishes your ads, socials, emails, and SEO every week. You just tap Approve.
+            BrandOS is an AI marketing agency for Las Vegas local businesses. Paste your website. We plan, write, and publish your ads, socials, emails, and SEO every week. You just tap Approve.
           </p>
           <form onSubmit={onSubmit} className="mt-7 rounded-3xl border border-line bg-surface p-2 shadow-[0_18px_40px_rgba(80,48,24,0.08)]">
             <label className="sr-only" htmlFor="website-url">

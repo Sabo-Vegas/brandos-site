@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Autopilot } from "@/components/Autopilot";
 import { Channels } from "@/components/Channels";
 import { ClosingCta } from "@/components/ClosingCta";
@@ -11,6 +12,12 @@ import { MobileCta } from "@/components/MobileCta";
 import { Navbar } from "@/components/Navbar";
 import { NightlifeCallout } from "@/components/NightlifeCallout";
 import { Pricing } from "@/components/Pricing";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default function Home() {
   return (

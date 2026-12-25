@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useState } from "react";
+import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/site";
 import { Logo } from "./Logo";
 
 const LINKS = [
@@ -30,6 +31,12 @@ export function Navbar() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <a
+            href={PHONE_TEL}
+            className="whitespace-nowrap text-sm font-semibold text-ink transition hover:text-coral"
+          >
+            {PHONE_DISPLAY}
+          </a>
           <Link href="/quiz/marketing/" className="btn-primary hidden px-4 text-sm lg:inline-flex">
             See Your Growth Plan →
           </Link>
@@ -61,6 +68,13 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <a
+              href={PHONE_TEL}
+              className="rounded-xl px-2 py-2 text-base font-semibold text-ink"
+              onClick={() => setOpen(false)}
+            >
+              Call {PHONE_DISPLAY}
+            </a>
             <Link href="/quiz/marketing/" className="btn-primary mt-1 inline-flex" onClick={() => setOpen(false)}>
               See Your Growth Plan →
             </Link>
