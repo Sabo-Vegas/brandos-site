@@ -22,6 +22,9 @@ export function Footer() {
           <Link href="/nightlife/" className="hover:text-ink">
             Nightlife & Events
           </Link>
+          <Link href="/grader/" className="hover:text-ink">
+            Free Website Grader
+          </Link>
           <Link href="/#pricing" className="hover:text-ink">
             Pricing
           </Link>
