@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: "BrandOS for Nightlife, Hospitality & Events",
   description:
     "Marketing for nightclubs, lounges, party buses, and VIP event venues. Fill guest lists, book tables, and lock in weekend reservations with ads, Reels, local SEO, and weekly reporting.",
+  alternates: {
+    canonical: "/nightlife/",
+  },
 };
 
 const HERO_SHOTS = [
