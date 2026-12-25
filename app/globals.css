@@ -212,6 +212,12 @@ body {
   animation: confetti-pop 420ms ease both;
 }
 
+.locked-preview {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
