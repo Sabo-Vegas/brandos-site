@@ -13,9 +13,10 @@ const MAX_HTML_BYTES = 2_000_000;
 const MAX_LINKS = 15;
 const MAX_REDIRECTS = 5;
 const USER_AGENT =
-  "Mozilla/5.0 (compatible; BrandOSGrader/1.0; +https://brandos-g7z2.onrender.com/grader/)";
+  "Mozilla/5.0 (compatible; BrandOSGrader/1.0; +https://brandos.webandappbuilders.com/grader/)";
 
 const ALLOWED_ORIGINS = new Set([
+  "https://brandos.webandappbuilders.com",
   "https://brandos-g7z2.onrender.com",
   "http://localhost:3000",
   "http://127.0.0.1:3000",

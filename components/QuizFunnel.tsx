@@ -223,7 +223,7 @@ export function QuizFunnel() {
                 Book Your Free 15-Min Strategy Call
               </a>
               <a
-                href={BOOKING_URL}
+                href={result.tierCheckoutUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost inline-flex"
@@ -260,10 +260,26 @@ export function QuizFunnel() {
 
         <section className="card mt-4 rounded-3xl p-5 ring-1 ring-emerald/40">
           <p className="text-sm font-semibold text-emerald">Recommended tier</p>
-          <h2 className="font-display mt-2 text-2xl font-semibold">
-            {result.tierName} · {result.tierPrice}
-          </h2>
+          <h2 className="font-display mt-2 text-2xl font-semibold">{result.tierName}</h2>
+          <p className="mt-3 inline-flex w-fit rounded-full bg-coral/10 px-2.5 py-1 text-xs font-semibold text-coral">
+            50% off intro
+          </p>
+          <p className="mt-2 font-display text-3xl font-semibold">
+            {result.tierIntroPrice}
+            <span className="text-base font-medium text-slate"> first 3 months</span>
+          </p>
+          <p className="mt-2 text-sm leading-6 text-slate">
+            Then {result.tierRegularPrice}. Cancel anytime.
+          </p>
           <p className="mt-2 text-sm leading-6 text-slate">{result.tierReason}</p>
+          <a
+            href={result.tierCheckoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary mt-4 inline-flex"
+          >
+            Start with {result.tierName} →
+          </a>
         </section>
 
         <section className="mt-6">
