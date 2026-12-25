@@ -6,7 +6,7 @@ import { WebsiteGrader } from "@/components/WebsiteGrader";
 export const metadata: Metadata = {
   title: "Free Website Grader — BrandOS",
   description:
-    "Scan any website live for speed, SEO, broken links, and conversion tracking. Get a letter grade, top issues, and a fix-it action plan.",
+    "Enter your name, phone, and email, then scan any website live for speed, SEO, broken links, and conversion tracking. Get the full letter grade and Fix-It Action Plan instantly.",
   alternates: {
     canonical: "/grader/",
   },

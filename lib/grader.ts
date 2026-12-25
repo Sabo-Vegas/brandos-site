@@ -3,7 +3,6 @@ import { normalizeWebsite } from "@/lib/quiz";
 
 export const DEFAULT_GRADER_API_URL = "https://brandos-grader-api.onrender.com/api/grade";
 export const GRADER_PATH = "/grader/";
-export const GRADER_UNLOCK_PREFIX = "brandos-grader-unlock:";
 
 export type GradeLetter = "A" | "B" | "C" | "D" | "F";
 export type CheckSeverity = "high" | "medium" | "low";
@@ -481,15 +480,22 @@ export async function submitGraderLead(lead: GradeLead): Promise<LeadSubmitResul
         _subject: "New BrandOS Website Grader Lead",
         _template: "table",
         _replyto: lead.email,
+        name: lead.name,
+        phone: lead.phone,
+        email: lead.email,
+        url: lead.website,
+        keyword: lead.keyword || "Not provided",
+        letterGrade: lead.grade,
+        overallScore: String(lead.score),
+        topFailedChecks: lead.topIssues.join(" | ") || "None listed",
         Name: lead.name,
         Email: lead.email,
         Phone: lead.phone,
         "Website URL": lead.website,
-        "Business Name": lead.businessName || "Not provided",
-        "Target City or Keyword": lead.keyword || "Not provided",
-        Grade: lead.grade,
-        Score: String(lead.score),
-        "Top Issues": lead.topIssues.join(" | ") || "None listed",
+        "Target Keyword / City": lead.keyword || "Not provided",
+        "Letter Grade": lead.grade,
+        "Overall Score": String(lead.score),
+        "Top Failed Checks": lead.topIssues.join(" | ") || "None listed",
       }),
     });
 
@@ -513,8 +519,4 @@ export async function submitGraderLead(lead: GradeLead): Promise<LeadSubmitResul
   } catch {
     return { ok: false, error: "Network error. Check your connection and try again." };
   }
-}
-
-export function unlockStorageKey(url: string): string {
-  return `${GRADER_UNLOCK_PREFIX}${url}`;
 }
