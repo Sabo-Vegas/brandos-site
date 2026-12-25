@@ -19,6 +19,9 @@ export function Footer() {
           <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="hover:text-ink">
             Book a 15-min strategy call
           </a>
+          <Link href="/nightlife/" className="hover:text-ink">
+            Nightlife & Events
+          </Link>
           <Link href="/#pricing" className="hover:text-ink">
             Pricing
           </Link>
@@ -30,7 +33,7 @@ export function Footer() {
           </Link>
         </div>
       </div>
-      <div className="mx-auto max-w-6xl px-4 pb-24 text-xs text-slate sm:px-6 md:pb-10">
+      <div className="mx-auto max-w-6xl px-4 pb-24 text-xs text-slate sm:px-6 lg:pb-10">
         © 2026 BrandOS · brandos.ai. Quiz answers are used to prepare your Brand DNA and plan.
       </div>
     </footer>

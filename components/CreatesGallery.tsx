@@ -1,10 +1,10 @@
 const CREATES = [
   {
     kind: "Instagram Reel",
-    title: "Morning rush, 12 seconds",
-    caption: "Hook, three shots, and a caption that sounds like the shop.",
-    image: "/images/cafe-latte.jpg",
-    alt: "Friends raising coffee cups, styled as a Reel still",
+    title: "Friday night at the bar",
+    caption: "Hook, three shots, and a caption that sounds like the room after dark.",
+    image: "/images/cocktail-bar.jpg",
+    alt: "A neighborhood cocktail bar styled as a Reel still",
     tall: true,
   },
   {
@@ -25,10 +25,10 @@ const CREATES = [
   },
   {
     kind: "Local spotlight",
-    title: "Meet the bakery on 4th",
-    caption: "A neighborhood story that makes the storefront easy to find.",
-    image: "/images/bakery-counter.jpg",
-    alt: "A bakery display case for a local business spotlight",
+    title: "Meet the stylist on 4th",
+    caption: "A neighborhood story that makes the salon easy to find and book.",
+    image: "/images/salon-stylist.jpg",
+    alt: "A stylist finishing a cut for a local salon spotlight",
     tall: true,
   },
   {
