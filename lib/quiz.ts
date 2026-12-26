@@ -119,26 +119,31 @@ export function recommendTier(answers: Pick<QuizAnswers, "channels" | "spend" | 
   const highSpend = answers.spend === "$5,000+/mo";
   const midSpend = answers.spend === "$2,000–$5,000/mo";
 
-  if (highSpend || (midSpend && channelCount >= 3) || (answers.businessType === "Hospitality / Events" && highSpend)) {
+  if (
+    wantsAds ||
+    highSpend ||
+    (midSpend && channelCount >= 3) ||
+    (answers.businessType === "Hospitality / Events" && highSpend)
+  ) {
     return {
       tier: "scale",
       reason:
-        "Your spend and channel mix need daily creative, more ad variants, and a weekly strategy check-in.",
+        "You asked for paid ads or a heavier channel mix, so Scale is the fit: Google & Meta Ads, call tracking, email/SMS flows, and bi-weekly strategy check-ins.",
     };
   }
 
-  if (wantsAds || wantsSeo || midSpend || answers.spend === "$500–$2,000/mo" || channelCount >= 3) {
+  if (wantsSeo || midSpend || answers.spend === "$500–$2,000/mo" || channelCount >= 3) {
     return {
       tier: "growth",
       reason:
-        "You asked for paid acquisition or search, so Growth is the fit: ads, social, email, and SEO in one weekly queue.",
+        "Growth is the fit: local SEO pages, automated email follow-ups, social posts, and weekly ranking reports.",
     };
   }
 
   return {
     tier: "starter",
     reason:
-      "You want a consistent presence without a full ad program yet. Starter covers social, email, and phone approvals.",
+      "You want local visibility without a full content or ad program yet. Starter covers the Website Grader audit, SEO fixes, listings, and automated review responses.",
   };
 }
 

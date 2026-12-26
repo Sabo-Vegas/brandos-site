@@ -28,14 +28,15 @@ export const PLANS: Plan[] = [
     checkoutUrl:
       "https://buy.stripe.com/cNi9AT1JW80lfZxgl5bZe00?prefilled_promo_code=STARTER199",
     summary:
-      "Social media (12 posts/mo) + 2 email campaigns/mo + Brand DNA setup + weekly 1-tap phone approvals.",
+      "Website Grader audit & SEO fixes + Google Search Console & GA4 setup + local directory listings + automated review responses + monthly ranking report.",
     points: [
-      "12 social posts each month",
-      "2 email campaigns each month",
-      "Brand DNA setup",
-      "Weekly 1-tap phone approvals",
+      "Website Grader audit & technical SEO fixes",
+      "Google Search Console & GA4 tracking setup",
+      "Local directory & listing optimization",
+      "Automated review responses",
+      "Monthly ranking, traffic & leads report",
     ],
-    blurb: "Social and email on a weekly approval queue.",
+    blurb: "Local visibility, technical SEO fixes, and reputation on autopilot.",
   },
   {
     id: "growth",
@@ -46,15 +47,15 @@ export const PLANS: Plan[] = [
     checkoutUrl:
       "https://buy.stripe.com/4gMcN53S45Sd28H1qbbZe01?prefilled_promo_code=GROWTH399",
     summary:
-      "Full marketing department—Meta/Google ad creative & management, 20+ social posts/mo, email flows & campaigns, 4 SEO blog posts/mo, and weekly performance recaps.",
+      "Everything in Starter + 2 local SEO pages/blog posts per month + automated email follow-ups & campaigns + 4–8 social posts/mo + weekly & monthly ranking reports.",
     points: [
-      "Meta & Google ad creative and management",
-      "20+ social posts each month",
-      "Email flows and campaigns",
-      "4 SEO blog posts each month",
-      "Weekly performance recaps",
+      "Everything in Starter",
+      "2 local SEO blog posts or landing pages/mo",
+      "Automated email follow-ups & campaigns",
+      "4–8 social posts each month",
+      "Weekly & monthly ranking and performance reports",
     ],
-    blurb: "The full marketing department: ads, social, email, and SEO.",
+    blurb: "SEO content, automated email follow-ups, social posts, and weekly ranking reports.",
   },
   {
     id: "scale",
@@ -65,15 +66,17 @@ export const PLANS: Plan[] = [
     checkoutUrl:
       "https://buy.stripe.com/5kQcN588k4O94gPd8TbZe02?prefilled_promo_code=SCALE699",
     summary:
-      "Multi-location or high-growth brands—unlimited ad variants, daily social, full lifecycle email/SMS, weekly strategy check-ins, priority turnaround.",
+      "Everything in Growth + Google & Meta Ads setup & management + call tracking & lead-capture optimization + full email/SMS flows + 12+ social posts/mo + bi-weekly strategy check-ins.",
     points: [
-      "Unlimited ad variants",
-      "Daily social",
-      "Full lifecycle email and SMS",
-      "Weekly strategy check-ins",
-      "Priority turnaround",
+      "Everything in Growth",
+      "Google & Meta Ads setup, management & creative testing",
+      "Call tracking, booking form & lead-alert optimization",
+      "Full automated email & SMS follow-up flows",
+      "12+ social posts/mo across IG, TikTok & YouTube",
+      "Bi-weekly strategy check-ins & priority turnaround",
     ],
-    blurb: "Daily output, unlimited ad variants, and weekly strategy check-ins.",
+    blurb:
+      "Full-service growth with Google & Meta Ads, call tracking, email/SMS flows, and priority support.",
   },
 ];
 
