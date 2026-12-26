@@ -201,7 +201,7 @@ export function QuizFunnel() {
           </Link>
         </div>
 
-        <section className="celebrate overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_18px_40px_rgba(80,48,24,0.08)]">
+        <section className="celebrate overflow-hidden rounded-[28px] border border-line bg-surface shadow-[0_18px_40px_rgba(0,0,0,0.35)]">
           <div className="p-5 sm:p-6">
             <p className="inline-flex rounded-full bg-emerald/15 px-3 py-1 text-xs font-semibold text-emerald">
               Lead received
@@ -331,9 +331,9 @@ export function QuizFunnel() {
           </span>
           <span>{progress}%</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-[#f0e8df]">
+        <div className="h-2 overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-coral to-amber transition-all"
+            className="h-full rounded-full bg-gradient-to-r from-lime to-cyan transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -427,7 +427,7 @@ export function QuizFunnel() {
       {cheer ? <p className="mt-4 rounded-2xl bg-emerald/10 px-4 py-3 text-sm font-medium text-emerald">{cheer}</p> : null}
       {error ? <p className="mt-3 text-sm text-coral">{error}</p> : null}
       {submitError ? (
-        <div className="mt-3 rounded-2xl border border-coral/30 bg-[#fff1ea] px-4 py-3 text-sm leading-6 text-ink">
+        <div className="mt-3 rounded-2xl border border-coral/30 bg-coral/10 px-4 py-3 text-sm leading-6 text-ink">
           <p>{submitError}</p>
           <p className="mt-2 text-slate">
             Retry below, or email the same details to{" "}

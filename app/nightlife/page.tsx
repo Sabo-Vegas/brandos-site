@@ -197,7 +197,7 @@ export default function NightlifePage() {
           </div>
         </section>
 
-        <section className="bg-surface">
+        <section className="bg-surface/70">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <p className="eyebrow">The rooms you sell</p>
             <h2 className="font-display mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -211,7 +211,7 @@ export default function NightlifePage() {
                 <article key={item.src} className="card overflow-hidden rounded-3xl">
                   <img src={item.src} alt={item.alt} className="photo h-52" />
                   <div className="p-4">
-                    <p className="text-sm font-semibold text-coral">{item.label}</p>
+                    <p className="text-sm font-semibold text-lime">{item.label}</p>
                   </div>
                 </article>
               ))}
@@ -234,7 +234,7 @@ export default function NightlifePage() {
           </div>
         </section>
 
-        <section className="bg-surface">
+        <section className="bg-surface/70">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <p className="eyebrow">How it works</p>
             <h2 className="font-display mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -243,7 +243,7 @@ export default function NightlifePage() {
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {STEPS.map((step) => (
                 <article key={step.n} className="card rounded-3xl p-6">
-                  <p className="font-display text-sm font-semibold text-coral">{step.n}</p>
+                  <p className="font-display text-sm font-semibold text-lime">{step.n}</p>
                   <h3 className="font-display mt-3 text-xl font-semibold">{step.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-slate">{step.body}</p>
                 </article>

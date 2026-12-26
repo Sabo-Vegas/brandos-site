@@ -43,7 +43,7 @@ function scoreTone(score: number | null): string {
 
 function gradeTone(grade: string): string {
   if (grade === "A" || grade === "B") return "bg-emerald/15 text-emerald";
-  if (grade === "C") return "bg-amber/20 text-[#9a6700]";
+  if (grade === "C") return "bg-amber/20 text-amber";
   return "bg-coral/15 text-coral";
 }
 
@@ -120,7 +120,7 @@ function LockedReportPreview() {
         </section>
       </div>
       <div className="absolute inset-0 grid place-items-center bg-warm/35 px-4">
-        <p className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-[0_12px_28px_rgba(80,48,24,0.12)]">
+        <p className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-[0_12px_28px_rgba(0,0,0,0.35)]">
           Specific issues and the Full Fix-It Action Plan are locked
         </p>
       </div>
@@ -313,7 +313,7 @@ export function WebsiteGrader() {
 
       {report ? (
         <div ref={resultsRef} className="mt-8 space-y-6 scroll-mt-24">
-          <section className="celebrate overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_18px_40px_rgba(80,48,24,0.08)]">
+          <section className="celebrate overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_18px_40px_rgba(0,0,0,0.35)]">
             <div className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
               <div className={`grid h-28 w-28 place-items-center rounded-[28px] ${gradeTone(report.letterGrade)}`}>
                 <span className="font-display text-6xl font-semibold">{report.letterGrade}</span>
@@ -341,7 +341,7 @@ export function WebsiteGrader() {
             ))}
           </section>
 
-          <section className="rounded-[28px] border border-coral/25 bg-[#fff1ea] px-5 py-5 sm:px-6">
+          <section className="rounded-[28px] border border-lime/25 bg-lime/10 px-5 py-5 sm:px-6">
             <p className="eyebrow">Scan complete</p>
             <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
               {hookBannerCopy(issueCount)}

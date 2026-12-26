@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Autopilot } from "@/components/Autopilot";
+import { BotTeam } from "@/components/BotTeam";
 import { Channels } from "@/components/Channels";
 import { ClosingCta } from "@/components/ClosingCta";
 import { CreatesGallery } from "@/components/CreatesGallery";
@@ -12,6 +13,7 @@ import { MobileCta } from "@/components/MobileCta";
 import { Navbar } from "@/components/Navbar";
 import { NightlifeCallout } from "@/components/NightlifeCallout";
 import { Pricing } from "@/components/Pricing";
+import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   alternates: {
@@ -25,15 +27,36 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <GraderCallout />
-        <NightlifeCallout />
-        <HowItWorks />
-        <CreatesGallery />
-        <Channels />
-        <Autopilot />
-        <Pricing />
-        <Faq />
-        <ClosingCta />
+        <Reveal>
+          <GraderCallout />
+        </Reveal>
+        <Reveal delay={80}>
+          <NightlifeCallout />
+        </Reveal>
+        <Reveal>
+          <HowItWorks />
+        </Reveal>
+        <Reveal>
+          <BotTeam />
+        </Reveal>
+        <Reveal>
+          <CreatesGallery />
+        </Reveal>
+        <Reveal>
+          <Channels />
+        </Reveal>
+        <Reveal>
+          <Autopilot />
+        </Reveal>
+        <Reveal>
+          <Pricing />
+        </Reveal>
+        <Reveal>
+          <Faq />
+        </Reveal>
+        <Reveal>
+          <ClosingCta />
+        </Reveal>
       </main>
       <Footer />
       <MobileCta />

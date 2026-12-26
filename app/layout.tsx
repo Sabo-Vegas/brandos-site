@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${manrope.variable} ${outfit.variable} h-full antialiased`}>
+    <html lang="en" className={`${manrope.variable} ${outfit.variable} h-full antialiased`} style={{ colorScheme: "dark" }}>
       <head>
         <meta property="og:title" content="BrandOS" />
         <meta property="og:image" content="/og.jpg" />

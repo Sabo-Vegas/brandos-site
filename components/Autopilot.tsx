@@ -38,7 +38,7 @@ export function Autopilot() {
             <article key={card.title} className="card overflow-hidden rounded-3xl">
               <img src={card.image} alt={card.alt} className="photo h-40" />
               <div className="p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-coral">{card.kicker}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime">{card.kicker}</p>
                 <h3 className="font-display mt-3 text-xl font-semibold leading-7">{card.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate">{card.body}</p>
               </div>

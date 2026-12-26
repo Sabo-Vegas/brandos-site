@@ -20,7 +20,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/90 bg-warm/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-line/90 bg-[#050706]/78 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-5 text-sm text-slate lg:flex">
@@ -33,7 +33,7 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <a
             href={PHONE_TEL}
-            className="whitespace-nowrap text-sm font-semibold text-ink transition hover:text-coral"
+            className="whitespace-nowrap text-sm font-semibold text-ink transition hover:text-lime"
           >
             {PHONE_DISPLAY}
           </a>
