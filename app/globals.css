@@ -32,9 +32,9 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   background: var(--warm);
-  overflow-x: clip;
+  overflow-x: visible;
   color-scheme: dark;
 }
 

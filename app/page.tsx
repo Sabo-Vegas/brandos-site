@@ -7,7 +7,8 @@ import { CreatesGallery } from "@/components/CreatesGallery";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
 import { GraderCallout } from "@/components/GraderCallout";
-import { Hero } from "@/components/Hero";
+import { GrowthEngine } from "@/components/GrowthEngine";
+import { Hero, HeroProof } from "@/components/Hero";
 import { HowItWorks } from "@/components/HowItWorks";
 import { MobileCta } from "@/components/MobileCta";
 import { Navbar } from "@/components/Navbar";
@@ -27,6 +28,8 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <GrowthEngine />
+        <HeroProof />
         <Reveal>
           <GraderCallout />
         </Reveal>

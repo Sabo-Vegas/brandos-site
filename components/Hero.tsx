@@ -90,7 +90,12 @@ export function Hero() {
           <WorkflowCards />
         </div>
       </section>
+    </>
+  );
+}
 
+export function HeroProof() {
+  return (
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-4 sm:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr]">
           <div className="overflow-hidden rounded-[28px] border border-line bg-surface">
@@ -151,6 +156,5 @@ export function Hero() {
           </div>
         </div>
       </section>
-    </>
   );
 }
