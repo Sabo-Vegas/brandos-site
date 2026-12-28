@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKING_URL } from "@/lib/leads";
 import { EMAIL_ERROR, PHONE_ERROR, isValidName, validateEmailFormat, validatePhone } from "@/lib/contact";
 import {
@@ -19,19 +19,6 @@ const SCAN_STEPS = [
   "Reading titles, headings, and schema",
   "Sampling links and images",
   "Measuring speed and mobile readiness",
-];
-
-const LOCKED_ISSUE_TEASERS = [
-  "Search snippet and heading signals",
-  "Mobile speed and layout checks",
-  "Broken links and missing image text",
-  "Call, form, and tracking gaps",
-];
-
-const LOCKED_PLAN_TEASERS = [
-  "Fix the highest-impact Google visibility issue first",
-  "Repair the lead-capture gaps next",
-  "Tighten speed, links, and tracking after that",
 ];
 
 function scoreTone(score: number | null): string {
@@ -84,43 +71,71 @@ function CategoryCard({ category }: { category: GradeCategory }) {
   );
 }
 
-function LockedReportPreview() {
+function CongratulationsIcon() {
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-line bg-surface">
-      <div className="locked-preview space-y-5 p-5 sm:p-6" aria-hidden="true">
-        <section>
-          <h2 className="font-display text-2xl font-semibold">Top issues to fix first</h2>
-          <ol className="mt-4 space-y-3">
-            {LOCKED_ISSUE_TEASERS.map((title, index) => (
-              <li key={title} className="rounded-2xl border border-line bg-warm px-4 py-3">
-                <p className="text-sm font-semibold text-coral">
-                  {index + 1}. {title}
-                </p>
-                <p className="mt-1 text-sm leading-6 text-slate">
-                  Specific findings, page evidence, and the recommended fix stay locked on this page. We email the full report to your inbox.
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section>
-          <h2 className="font-display text-2xl font-semibold">Full Fix-It Action Plan</h2>
-          <ul className="mt-4 space-y-3">
-            {LOCKED_PLAN_TEASERS.map((title) => (
-              <li key={title} className="rounded-2xl border border-line px-4 py-3">
-                <p className="font-semibold">{title}</p>
-                <p className="mt-1 text-sm leading-6 text-slate">Prioritized steps from this live scan.</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-      <div className="absolute inset-0 grid place-items-center bg-warm/35 px-4">
-        <p className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-[0_12px_28px_rgba(80,48,24,0.12)]">
-          Specific issues and the Full Fix-It Action Plan are locked
+    <div className="relative mx-auto grid h-24 w-24 place-items-center" aria-hidden="true">
+      <span className="absolute inset-0 rounded-full bg-amber/25" />
+      <span className="absolute inset-2 rounded-full bg-coral/10" />
+      <svg className="absolute -right-1 top-1 h-5 w-5 text-amber" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 1.6 13.7 8l6.4 1.7-6.4 1.7L12 17.8l-1.7-6.4L3.9 9.7 10.3 8 12 1.6Z" />
+      </svg>
+      <svg className="absolute -left-0.5 bottom-2 h-4 w-4 text-coral" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 1.6 13.7 8l6.4 1.7-6.4 1.7L12 17.8l-1.7-6.4L3.9 9.7 10.3 8 12 1.6Z" />
+      </svg>
+      <span className="relative grid h-14 w-14 place-items-center rounded-full bg-coral text-white shadow-[0_12px_28px_rgba(255,90,31,0.28)]">
+        <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+          <path d="M5 12.5 9.2 17 19 7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
+function CongratulationsCard({
+  domain,
+  email,
+  onScanAnother,
+  confirmationRef,
+}: {
+  domain: string;
+  email: string;
+  onScanAnother: () => void;
+  confirmationRef: RefObject<HTMLElement | null>;
+}) {
+  return (
+    <section
+      ref={(node) => {
+        confirmationRef.current = node;
+      }}
+      className="celebrate overflow-hidden rounded-[32px] border border-coral/20 bg-surface shadow-[0_18px_40px_rgba(80,48,24,0.08)] scroll-mt-24"
+      aria-live="polite"
+    >
+      <div className="bg-[#fff1ea] px-5 py-8 text-center sm:px-8">
+        <CongratulationsIcon />
+        <p className="eyebrow mt-5">Report on the way</p>
+        <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Congratulations!</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-slate">
+          Your Full Fix-It Action Plan for <span className="font-semibold text-ink">{domain}</span> is on its way to{" "}
+          <span className="font-semibold text-ink">{email}</span>.
+        </p>
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-slate">
+          If you don&apos;t see it within a minute, check Spam or Promotions.
         </p>
       </div>
-    </div>
+      <div className="flex flex-col gap-3 px-5 py-6 sm:flex-row sm:justify-center sm:px-8">
+        <a
+          href={BOOKING_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-primary inline-flex w-full justify-center text-center sm:w-auto"
+        >
+          Book a free 15-minute strategy call
+        </a>
+        <button type="button" onClick={onScanAnother} className="btn-ghost inline-flex w-full sm:w-auto">
+          Scan another website
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -138,8 +153,9 @@ export function WebsiteGrader() {
   const [honey, setHoney] = useState("");
   const [leadError, setLeadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
-  const confirmationRef = useRef<HTMLDivElement | null>(null);
+  const confirmationRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!report) return;
@@ -165,6 +181,22 @@ export function WebsiteGrader() {
     setReport(null);
     setEmailed(false);
     setEmailedTo("");
+  }
+
+  function onScanAnother() {
+    const previousUrl = report ? report.finalUrl || report.url : "";
+    resetScanState();
+    setUrl("");
+    setName("");
+    setPhone("");
+    setEmail("");
+    setHoney("");
+    try {
+      if (previousUrl) sessionStorage.removeItem(emailedStorageKey(previousUrl));
+    } catch {
+      // Private browsing can block storage. The form still resets in memory.
+    }
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   async function onScan(event: FormEvent) {
@@ -264,7 +296,7 @@ export function WebsiteGrader() {
         Paste a URL for a live scan of speed, SEO, broken links, and conversion tracking. We detect the city and main service Google can see on your homepage. Get your letter grade first, then we email the specific issues and Fix-It Action Plan.
       </p>
 
-      <form onSubmit={onScan} className="card mt-8 rounded-[28px] p-5 sm:p-6" noValidate>
+      <form ref={formRef} onSubmit={onScan} className="card mt-8 rounded-[28px] p-5 sm:p-6 scroll-mt-24" noValidate>
         <p className="text-sm font-semibold text-coral">Step 1 of 2 · Free URL scan</p>
         <div className="mt-4">
           <label>
@@ -366,107 +398,98 @@ export function WebsiteGrader() {
             ))}
           </section>
 
-          <section className="rounded-[28px] border border-coral/25 bg-[#fff1ea] px-5 py-5 sm:px-6">
-            <p className="eyebrow">Scan complete</p>
-            <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-              {hookBannerCopy(issueCount)}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
-              Your letter grade and category scores are ready. Enter a real email and we will send the specific findings and the prioritized Fix-It Action Plan to your inbox.
-            </p>
-          </section>
-
           {!emailed ? (
-            <section className="card rounded-[28px] p-5 sm:p-6">
-              <p className="eyebrow">Step 2 of 2 · Email your report</p>
-              <h2 className="font-display mt-2 text-2xl font-semibold">Get the issues costing you leads</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
-                Enter your name, phone, and a real email. We will send your Full Fix-It Action Plan straight to your inbox.
-              </p>
-              <form onSubmit={onEmailReport} className="mt-5 grid gap-3 md:grid-cols-3" noValidate>
-                <label>
-                  <span className="mb-2 block text-sm font-semibold">Name</span>
+            <>
+              <section className="rounded-[28px] border border-coral/25 bg-[#fff1ea] px-5 py-5 sm:px-6">
+                <p className="eyebrow">Scan complete</p>
+                <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                  {hookBannerCopy(issueCount)}
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
+                  Your letter grade and category scores are ready. Enter a real email and we will send the specific findings and the prioritized Fix-It Action Plan to your inbox.
+                </p>
+              </section>
+              <section className="card rounded-[28px] p-5 sm:p-6">
+                <p className="eyebrow">Step 2 of 2 · Email your report</p>
+                <h2 className="font-display mt-2 text-2xl font-semibold">Get the issues costing you leads</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
+                  Enter your name, phone, and a real email. We will send your Full Fix-It Action Plan straight to your inbox.
+                </p>
+                <form onSubmit={onEmailReport} className="mt-5 grid gap-3 md:grid-cols-3" noValidate>
+                  <label>
+                    <span className="mb-2 block text-sm font-semibold">Name</span>
+                    <input
+                      className="field"
+                      name="name"
+                      placeholder="Your name"
+                      value={name}
+                      onChange={(event) => {
+                        setName(event.target.value);
+                        setLeadError("");
+                      }}
+                      autoComplete="name"
+                      required
+                    />
+                  </label>
+                  <label>
+                    <span className="mb-2 block text-sm font-semibold">Phone</span>
+                    <input
+                      className="field"
+                      name="phone"
+                      placeholder="(702) 908-3454"
+                      value={phone}
+                      onChange={(event) => {
+                        setPhone(event.target.value);
+                        setLeadError("");
+                      }}
+                      inputMode="tel"
+                      autoComplete="tel"
+                      required
+                    />
+                  </label>
+                  <label>
+                    <span className="mb-2 block text-sm font-semibold">Email</span>
+                    <input
+                      className="field"
+                      name="email"
+                      placeholder="you@yourbrand.com"
+                      type="email"
+                      value={email}
+                      onChange={(event) => {
+                        setEmail(event.target.value);
+                        setLeadError("");
+                      }}
+                      autoComplete="email"
+                      required
+                    />
+                  </label>
                   <input
-                    className="field"
-                    name="name"
-                    placeholder="Your name"
-                    value={name}
-                    onChange={(event) => {
-                      setName(event.target.value);
-                      setLeadError("");
-                    }}
-                    autoComplete="name"
-                    required
+                    className="hidden"
+                    name="company"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honey}
+                    onChange={(event) => setHoney(event.target.value)}
+                    aria-hidden="true"
                   />
-                </label>
-                <label>
-                  <span className="mb-2 block text-sm font-semibold">Phone</span>
-                  <input
-                    className="field"
-                    name="phone"
-                    placeholder="(702) 908-3454"
-                    value={phone}
-                    onChange={(event) => {
-                      setPhone(event.target.value);
-                      setLeadError("");
-                    }}
-                    inputMode="tel"
-                    autoComplete="tel"
-                    required
-                  />
-                </label>
-                <label>
-                  <span className="mb-2 block text-sm font-semibold">Email</span>
-                  <input
-                    className="field"
-                    name="email"
-                    placeholder="you@yourbrand.com"
-                    type="email"
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      setLeadError("");
-                    }}
-                    autoComplete="email"
-                    required
-                  />
-                </label>
-                <input
-                  className="hidden"
-                  name="company"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={honey}
-                  onChange={(event) => setHoney(event.target.value)}
-                  aria-hidden="true"
-                />
-                <button type="submit" className="btn-primary inline-flex md:col-span-3" disabled={submitting}>
-                  {submitting ? "Sending your report…" : "Email Me My Full Fix-It Action Plan"}
-                </button>
-              </form>
-              <p className="mt-3 text-sm leading-6 text-slate">
-                We email the full report, including every specific issue and the prioritized Fix-It Action Plan. Use an inbox you can open.
-              </p>
-              {leadError ? <p className="mt-3 text-sm text-coral">{leadError}</p> : null}
-            </section>
+                  <button type="submit" className="btn-primary inline-flex md:col-span-3" disabled={submitting}>
+                    {submitting ? "Sending your report…" : "Email Me My Full Fix-It Action Plan"}
+                  </button>
+                </form>
+                <p className="mt-3 text-sm leading-6 text-slate">
+                  We email the full report, including every specific issue and the prioritized Fix-It Action Plan. Use an inbox you can open.
+                </p>
+                {leadError ? <p className="mt-3 text-sm text-coral">{leadError}</p> : null}
+              </section>
+            </>
           ) : (
-            <section ref={confirmationRef} className="card rounded-[28px] p-5 sm:p-6 scroll-mt-24">
-              <p className="eyebrow">Report sent</p>
-              <h2 className="font-display mt-2 text-2xl font-semibold">Check your inbox!</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
-                We just emailed your Full Fix-It Action Plan for {reportDomain(report)} to {emailedTo}. Don&apos;t see it? Check Spam or Promotions.
-              </p>
-              <a
-                href={BOOKING_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary mt-5 inline-flex w-full justify-center text-center sm:w-auto"
-              >
-                Book a free 15-minute strategy call
-              </a>
-            </section>
+            <CongratulationsCard
+              domain={reportDomain(report)}
+              email={emailedTo}
+              onScanAnother={onScanAnother}
+              confirmationRef={confirmationRef}
+            />
           )}
-          <LockedReportPreview />
         </div>
       ) : null}
     </div>
