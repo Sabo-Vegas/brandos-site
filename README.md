@@ -37,4 +37,4 @@ Quiz leads post from the browser to FormSubmit. Strategy-call buttons open the G
 
 - Landing page with a looping showcase video, real photography, approval mockup, channels, pricing, and FAQ
 - Six-step quiz at `/quiz/marketing/`, including `?url=` from the homepage, ending in a delivered lead and a 30-day growth plan
-- Free website grader at `/grader/` with a URL-only live scan, auto-detected city and main service, letter grade, and a Full Fix-It Action Plan that is emailed after a real name, phone, and email are submitted
+- Free website grader at `/grader/` with a URL-only live scan, auto-detected city and main service, letter grade, and a Full Fix-It Action Plan that is emailed after a real name, phone, and email are submitted. Step 1 shows the overall letter grade only; the four category scores stay in the emailed report.

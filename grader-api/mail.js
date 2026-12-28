@@ -2,6 +2,8 @@
 
 const BOOKING_URL =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ04kN8CTJ1Yw64qzONhrh4spRgyse7s09VeXoY1j4jrRZDX-HedvPFzg8-grNn-NyRYseMwi9ey";
+const PRICING_URL = "https://brandos.webandappbuilders.com/#pricing";
+const PRICING_CTA = "See Founding Client Pricing ($199/mo)";
 const PHONE_DISPLAY = "(702) 908-3454";
 const PHONE_TEL = "+17029083454";
 const REPLY_TO = "webandappbuildersvegas@gmail.com";
@@ -184,6 +186,7 @@ function visitorEmail(contact, report) {
       : ["See the issues above."]),
     "",
     `Book a free 15-minute strategy call: ${BOOKING_URL}`,
+    `${PRICING_CTA}: ${PRICING_URL}`,
     `Or call ${PHONE_DISPLAY}.`,
   ].join("\n");
 
@@ -215,8 +218,9 @@ function visitorEmail(contact, report) {
       ${planBlocks(report.fixChecklist)}
       <div style="margin-top:28px;padding:20px;border-radius:24px;background:#fff1ea;border:1px solid #ffd7c7;">
         <p style="margin:0 0 12px;font-weight:700;">Want BrandOS to fix this for you?</p>
-        <p style="margin:0 0 16px;color:#57534e;line-height:1.6;">Book a free 15-minute strategy call, or call ${PHONE_DISPLAY}.</p>
-        <a href="${BOOKING_URL}" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#ff5a1f;color:#ffffff;text-decoration:none;font-weight:700;">Book a free 15-minute strategy call</a>
+        <p style="margin:0 0 16px;color:#57534e;line-height:1.6;">Book a free 15-minute strategy call, see founding client pricing, or call ${PHONE_DISPLAY}.</p>
+        <a href="${BOOKING_URL}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:999px;background:#ff5a1f;color:#ffffff;text-decoration:none;font-weight:700;">Book a free 15-minute strategy call</a>
+        <a href="${PRICING_URL}" style="display:inline-block;margin:0 0 8px;padding:12px 18px;border-radius:999px;background:#ffffff;border:1px solid #f0e8df;color:#141210;text-decoration:none;font-weight:700;">${PRICING_CTA}</a>
         <p style="margin:14px 0 0;"><a href="tel:${PHONE_TEL}" style="color:#ff5a1f;font-weight:700;text-decoration:none;">${PHONE_DISPLAY}</a></p>
       </div>
     </div>
@@ -224,6 +228,97 @@ function visitorEmail(contact, report) {
 </html>`;
 
   return { subject, text, html };
+}
+
+const STEP1_SKIP_HOSTS = new Set([
+  "example.com",
+  "example.org",
+  "example.net",
+  "localhost",
+  "127.0.0.1",
+  "::1",
+]);
+
+function shouldSkipStep1Alert(url) {
+  const host = hostnameFromUrl(url).toLowerCase();
+  if (STEP1_SKIP_HOSTS.has(host)) return true;
+  return host.endsWith(".invalid") || host.endsWith(".test") || host.endsWith(".localhost") || host.endsWith(".example");
+}
+
+function categoryScoreLine(category) {
+  return `${category.label}: ${category.score == null ? "—" : `${category.score}/100`}`;
+}
+
+function step1ScanEmail(report, scannedAt) {
+  const timestamp = clip(scannedAt, 40) || new Date().toISOString();
+  const subject = "New Website Grader Scan (Step 1)";
+  const categories = [report.categories.speed, report.categories.seo, report.categories.links, report.categories.conversion];
+  const text = [
+    "New Website Grader Scan (Step 1)",
+    "",
+    `Scanned Website URL: ${report.url}`,
+    `Letter Grade / Score: ${report.letterGrade} · ${report.overallScore}/100`,
+    `Detected City / Location: ${report.city}`,
+    `Detected Main Service / Keyword: ${report.service}`,
+    ...categories.map((category) => categoryScoreLine(category)),
+    `Timestamp: ${timestamp}`,
+  ].join("\n");
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;padding:24px;background:#fffbf7;color:#141210;font-family:Arial,Helvetica,sans-serif;">
+    <h1 style="margin:0 0 16px;font-size:22px;">New Website Grader Scan (Step 1)</h1>
+    <table style="width:100%;max-width:560px;border-collapse:collapse;background:#ffffff;border:1px solid #f0e8df;">
+      ${[
+        ["Scanned Website URL", report.url],
+        ["Letter Grade / Score", `${report.letterGrade} · ${report.overallScore}/100`],
+        ["Detected City / Location", report.city],
+        ["Detected Main Service / Keyword", report.service],
+        ...categories.map((category) => [category.label, category.score == null ? "—" : `${category.score}/100`]),
+        ["Timestamp", timestamp],
+      ]
+        .map(
+          ([label, value]) => `
+            <tr>
+              <td style="padding:10px 12px;border-bottom:1px solid #f0e8df;font-weight:700;width:220px;">${escapeHtml(label)}</td>
+              <td style="padding:10px 12px;border-bottom:1px solid #f0e8df;">${escapeHtml(value)}</td>
+            </tr>`,
+        )
+        .join("")}
+    </table>
+  </body>
+</html>`;
+  return { subject, text, html };
+}
+
+async function sendStep1ScanAlert(report, fetchImpl = fetch) {
+  const url = report && typeof report === "object" ? report.finalUrl || report.url : "";
+  if (!url || shouldSkipStep1Alert(url)) {
+    return { ok: true, skipped: true };
+  }
+  if (!sendgridConfig().apiKey) {
+    return { ok: true, skipped: true };
+  }
+  const sanitized = sanitizeReport(report);
+  const email = step1ScanEmail(sanitized, report.scannedAt);
+  const { leadToEmail } = sendgridConfig();
+  await sendSendgridEmail(
+    {
+      to: leadToEmail,
+      subject: email.subject,
+      text: email.text,
+      html: email.html,
+      replyTo: REPLY_TO,
+    },
+    fetchImpl,
+  );
+  return { ok: true, skipped: false };
+}
+
+function notifyStep1Scan(report, fetchImpl = fetch) {
+  return sendStep1ScanAlert(report, fetchImpl).catch((error) => {
+    console.error("Step 1 scan alert failed:", error && error.message ? error.message : error);
+    return { ok: false, skipped: false };
+  });
 }
 
 function leadEmail(contact, report) {
@@ -376,9 +471,14 @@ async function sendGraderReport({ contact, report }, fetchImpl = fetch) {
 
 module.exports = {
   BOOKING_URL,
+  PRICING_URL,
   sanitizeReport,
   visitorEmail,
   leadEmail,
+  step1ScanEmail,
+  shouldSkipStep1Alert,
+  sendStep1ScanAlert,
+  notifyStep1Scan,
   sendSendgridEmail,
   sendGraderReport,
   sendgridConfig,

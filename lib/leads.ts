@@ -5,6 +5,7 @@ export const FORMSUBMIT_TOKEN = "6c51f79bf0b13022148cf99c0c5ca61a";
 export const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${FORMSUBMIT_TOKEN}`;
 export const BOOKING_URL =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ04kN8CTJ1Yw64qzONhrh4spRgyse7s09VeXoY1j4jrRZDX-HedvPFzg8-grNn-NyRYseMwi9ey";
+export const PRICING_URL = "https://brandos.webandappbuilders.com/#pricing";
 export const QUIZ_PATH = "/quiz/marketing/";
 
 export type LeadSubmitResult = { ok: true } | { ok: false; error: string };
