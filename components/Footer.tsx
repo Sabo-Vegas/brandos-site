@@ -12,7 +12,7 @@ export function Footer() {
           <p className="mt-3 max-w-sm text-sm leading-6 text-slate">
             Your whole marketing department. One hire. You approve every draft. You own the accounts.
           </p>
-          <a href={PHONE_TEL} className="mt-3 inline-flex text-sm font-semibold text-ink hover:text-coral">
+          <a href={PHONE_TEL} className="mt-3 inline-flex text-sm font-semibold text-ink hover:text-lime">
             {PHONE_DISPLAY}
           </a>
         </div>

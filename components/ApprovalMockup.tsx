@@ -51,8 +51,8 @@ export function ApprovalMockup() {
 
   return (
     <div className="relative mx-auto w-full max-w-[360px] overflow-x-clip">
-      <div className="pointer-events-none absolute inset-x-3 -inset-y-4 rounded-[40px] bg-amber/20 blur-2xl" aria-hidden="true" />
-      <div className="relative overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_24px_50px_rgba(80,48,24,0.12)]">
+      <div className="pointer-events-none absolute inset-x-3 -inset-y-4 rounded-[40px] bg-lime/15 blur-2xl" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-[32px] border border-line bg-surface shadow-[0_24px_50px_rgba(0,0,0,0.4)]">
         <div className="flex items-center justify-between px-5 pb-2 pt-4 text-[11px] text-slate">
           <span>9:41</span>
           <span className="h-4 w-20 rounded-full bg-warm" />

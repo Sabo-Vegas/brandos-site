@@ -80,7 +80,7 @@ export function CreatesGallery() {
           <article key={item.title} className="card overflow-hidden rounded-3xl">
             <div className={`relative ${item.tall ? "h-64" : "h-48"}`}>
               <img src={item.image} alt={item.alt} className="photo" />
-              <span className="absolute left-3 top-3 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-coral shadow-sm">
+              <span className="absolute left-3 top-3 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-lime shadow-sm">
                 {item.kind}
               </span>
             </div>

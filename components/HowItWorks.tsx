@@ -24,7 +24,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="bg-surface">
+    <section id="how-it-works" className="scroll-mt-24 bg-surface/70">
       <div className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
         <p className="eyebrow">How it works</p>
         <h2 className="font-display mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -35,7 +35,7 @@ export function HowItWorks() {
             <article key={step.n} className="card overflow-hidden rounded-3xl">
               <img src={step.image} alt={step.alt} className="photo h-44" />
               <div className="p-6">
-                <p className="font-display text-sm font-semibold text-coral">{step.n}</p>
+                <p className="font-display text-sm font-semibold text-lime">{step.n}</p>
                 <h3 className="font-display mt-3 text-xl font-semibold">{step.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate">{step.body}</p>
               </div>

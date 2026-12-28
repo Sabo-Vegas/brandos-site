@@ -8,9 +8,9 @@ import {
 
 export function Pricing() {
   return (
-    <section id="pricing" className="bg-surface">
+    <section id="pricing" className="scroll-mt-24 bg-surface/70">
       <div className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
-        <p className="inline-flex rounded-full bg-coral/10 px-3 py-1 text-xs font-semibold text-coral">
+        <p className="inline-flex rounded-full bg-lime/10 px-3 py-1 text-xs font-semibold text-lime">
           {FOUNDING_BADGE}
         </p>
         <h2 className="font-display mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -36,7 +36,7 @@ export function Pricing() {
                   </span>
                 ) : null}
               </div>
-              <p className="mt-4 inline-flex w-fit rounded-full bg-coral/10 px-2.5 py-1 text-xs font-semibold text-coral">
+              <p className="mt-4 inline-flex w-fit rounded-full bg-lime/10 px-2.5 py-1 text-xs font-semibold text-lime">
                 {INTRO_OFFER_LABEL}
               </p>
               <p className="mt-3 text-lg font-medium text-slate line-through">

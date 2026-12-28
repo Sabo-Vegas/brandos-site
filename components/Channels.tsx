@@ -31,7 +31,7 @@ const CHANNELS = [
 
 export function Channels() {
   return (
-    <section id="channels" className="bg-surface">
+    <section id="channels" className="scroll-mt-24 bg-surface/70">
       <div className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
         <p className="eyebrow">Channels</p>
         <h2 className="font-display mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -45,7 +45,7 @@ export function Channels() {
             <article key={channel.title} className="card overflow-hidden rounded-3xl">
               <img src={channel.image} alt={channel.alt} className="photo h-48" />
               <div className="p-6">
-                <p className="text-sm font-semibold text-coral">{channel.detail}</p>
+                <p className="text-sm font-semibold text-lime">{channel.detail}</p>
                 <h3 className="font-display mt-2 text-2xl font-semibold">{channel.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate">{channel.body}</p>
               </div>
