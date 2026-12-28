@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, RefObject, useEffect, useRef, useState } from "react";
-import { BOOKING_URL } from "@/lib/leads";
+import { BOOKING_URL, PRICING_URL } from "@/lib/leads";
 import { EMAIL_ERROR, PHONE_ERROR, isValidName, validateEmailFormat, validatePhone } from "@/lib/contact";
 import {
   detectedFromReport,
@@ -100,7 +100,7 @@ function CongratulationsCard({
           If you don&apos;t see it within a minute, check Spam or Promotions.
         </p>
       </div>
-      <div className="flex flex-col gap-3 px-5 py-6 sm:flex-row sm:justify-center sm:px-8">
+      <div className="flex flex-col gap-3 px-5 py-6 sm:flex-row sm:flex-wrap sm:justify-center sm:px-8">
         <a
           href={BOOKING_URL}
           target="_blank"
@@ -108,6 +108,14 @@ function CongratulationsCard({
           className="btn-primary inline-flex w-full justify-center text-center sm:w-auto"
         >
           Book a free 15-minute strategy call
+        </a>
+        <a
+          href={PRICING_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-ghost inline-flex w-full justify-center text-center sm:w-auto"
+        >
+          See Founding Client Pricing ($199/mo)
         </a>
         <button type="button" onClick={onScanAnother} className="btn-ghost inline-flex w-full sm:w-auto">
           Scan another website

@@ -265,6 +265,9 @@ test("send-report emails the visitor and lead alert through SendGrid", async () 
     assert.match(sendgridCalls[0].body.subject, /Fix-It Action Plan/);
     assert.match(sendgridCalls[0].body.content[1].value, /Party Bus Rental/);
     assert.match(sendgridCalls[0].body.content[1].value, /Clickable phone number/);
+    assert.match(sendgridCalls[0].body.content[1].value, /See Founding Client Pricing \(\$199\/mo\)/);
+    assert.match(sendgridCalls[0].body.content[1].value, /https:\/\/brandos\.webandappbuilders\.com\/#pricing/);
+    assert.match(sendgridCalls[0].body.content[0].value, /See Founding Client Pricing \(\$199\/mo\)/);
     assert.equal(sendgridCalls[1].body.personalizations[0].to[0].email, "webandappbuildersvegas@gmail.com");
     assert.match(sendgridCalls[1].body.subject, /New BrandOS Website Grader Lead/);
   } finally {

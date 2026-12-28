@@ -2,6 +2,8 @@
 
 const BOOKING_URL =
   "https://calendar.google.com/calendar/appointments/schedules/AcZssZ04kN8CTJ1Yw64qzONhrh4spRgyse7s09VeXoY1j4jrRZDX-HedvPFzg8-grNn-NyRYseMwi9ey";
+const PRICING_URL = "https://brandos.webandappbuilders.com/#pricing";
+const PRICING_CTA = "See Founding Client Pricing ($199/mo)";
 const PHONE_DISPLAY = "(702) 908-3454";
 const PHONE_TEL = "+17029083454";
 const REPLY_TO = "webandappbuildersvegas@gmail.com";
@@ -184,6 +186,7 @@ function visitorEmail(contact, report) {
       : ["See the issues above."]),
     "",
     `Book a free 15-minute strategy call: ${BOOKING_URL}`,
+    `${PRICING_CTA}: ${PRICING_URL}`,
     `Or call ${PHONE_DISPLAY}.`,
   ].join("\n");
 
@@ -215,8 +218,9 @@ function visitorEmail(contact, report) {
       ${planBlocks(report.fixChecklist)}
       <div style="margin-top:28px;padding:20px;border-radius:24px;background:#fff1ea;border:1px solid #ffd7c7;">
         <p style="margin:0 0 12px;font-weight:700;">Want BrandOS to fix this for you?</p>
-        <p style="margin:0 0 16px;color:#57534e;line-height:1.6;">Book a free 15-minute strategy call, or call ${PHONE_DISPLAY}.</p>
-        <a href="${BOOKING_URL}" style="display:inline-block;padding:12px 18px;border-radius:999px;background:#ff5a1f;color:#ffffff;text-decoration:none;font-weight:700;">Book a free 15-minute strategy call</a>
+        <p style="margin:0 0 16px;color:#57534e;line-height:1.6;">Book a free 15-minute strategy call, see founding client pricing, or call ${PHONE_DISPLAY}.</p>
+        <a href="${BOOKING_URL}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;border-radius:999px;background:#ff5a1f;color:#ffffff;text-decoration:none;font-weight:700;">Book a free 15-minute strategy call</a>
+        <a href="${PRICING_URL}" style="display:inline-block;margin:0 0 8px;padding:12px 18px;border-radius:999px;background:#ffffff;border:1px solid #f0e8df;color:#141210;text-decoration:none;font-weight:700;">${PRICING_CTA}</a>
         <p style="margin:14px 0 0;"><a href="tel:${PHONE_TEL}" style="color:#ff5a1f;font-weight:700;text-decoration:none;">${PHONE_DISPLAY}</a></p>
       </div>
     </div>
@@ -467,6 +471,7 @@ async function sendGraderReport({ contact, report }, fetchImpl = fetch) {
 
 module.exports = {
   BOOKING_URL,
+  PRICING_URL,
   sanitizeReport,
   visitorEmail,
   leadEmail,
