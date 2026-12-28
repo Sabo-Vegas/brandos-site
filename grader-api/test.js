@@ -95,7 +95,57 @@ test("grader API allows the live site origin and still grades when PageSpeed is 
   assert.ok(grade.data.categories?.seo);
   assert.ok(grade.data.categories?.links);
   assert.ok(grade.data.categories?.conversion);
+  assert.equal(grade.data.keyword, "example");
+  assert.equal(typeof grade.data.detected?.city, "string");
+  assert.equal(typeof grade.data.detected?.service, "string");
   const serialized = JSON.stringify(grade.data);
   assert.equal(serialized.includes("Quota exceeded"), false);
   assert.equal(serialized.includes("pagespeedonline.googleapis.com"), false);
+
+  const auto = await request("POST", "/api/grade", {
+    origin: LIVE_ORIGIN,
+    body: { url: "https://example.com" },
+  });
+  assert.equal(auto.status, 200);
+  assert.equal(auto.data.ok, true);
+  assert.equal(auto.data.detected.city, "Not clearly detected on homepage");
+  assert.equal(auto.data.detected.service, "Not clearly detected on homepage");
+});
+
+test("detects city and service from homepage schema, title, and address", () => {
+  const { detectHomepage } = require("./detect");
+  const html = `<!doctype html>
+    <html>
+      <head>
+        <title>Las Vegas Party Bus Rental | From $190/hr | Your Vegas Party Bus</title>
+        <meta name="description" content="Party bus rental in Las Vegas from $190/hr.">
+        <script type="application/ld+json">
+          {"@type":"LocalBusiness","name":"Your Vegas Party Bus","address":{"@type":"PostalAddress","addressLocality":"Las Vegas","addressRegion":"NV","postalCode":"89123"}}
+        </script>
+      </head>
+      <body>
+        <h1>Las Vegas Party Bus Rental</h1>
+        <p>8275 S Eastern Ave Ste. 200-814, Las Vegas, NV 89123</p>
+        <a href="tel:7026056028">702-605-6028</a>
+      </body>
+    </html>`;
+  const detected = detectHomepage({ html, pageUrl: "https://www.yourvegaspartybus.com/" });
+  assert.match(detected.city, /Las Vegas/);
+  assert.match(detected.service, /Party Bus/i);
+  assert.equal(detected.cityDetected, true);
+  assert.equal(detected.serviceDetected, true);
+  assert.match(detected.inferredKeyword, /Las Vegas/i);
+  assert.match(detected.inferredKeyword, /Party Bus/i);
+});
+
+test("does not invent a city or service for a generic homepage", () => {
+  const { detectHomepage } = require("./detect");
+  const detected = detectHomepage({
+    html: "<html><head><title>Example Domain</title></head><body><h1>Example Domain</h1><p>This domain is for use in illustrative examples.</p></body></html>",
+    pageUrl: "https://example.com/",
+  });
+  assert.equal(detected.city, "Not clearly detected on homepage");
+  assert.equal(detected.service, "Not clearly detected on homepage");
+  assert.equal(detected.cityDetected, false);
+  assert.equal(detected.serviceDetected, false);
 });

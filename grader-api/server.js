@@ -3,6 +3,7 @@
 const http = require("node:http");
 const dns = require("node:dns").promises;
 const { URL } = require("node:url");
+const { detectHomepage, emptyDetection, NOT_DETECTED } = require("./detect");
 
 const PORT = Number(process.env.PORT) || 8787;
 const PAGE_TIMEOUT_MS = 10_000;
@@ -350,9 +351,12 @@ function parseHtml(html, pageUrl) {
     .filter((match) => /application\/ld\+json/i.test(match[1] || ""))
     .map((match) => match[2]);
   const schemaTypes = [];
+  const jsonLd = [];
   for (const block of jsonLdBlocks) {
     try {
-      collectSchemaTypes(JSON.parse(block), schemaTypes);
+      const parsedLd = JSON.parse(block);
+      collectSchemaTypes(parsedLd, schemaTypes);
+      collectJsonLdNodes(parsedLd, jsonLd);
     } catch {
       const typeMatches = [...block.matchAll(/"@type"\s*:\s*"([^"]+)"/gi)];
       for (const match of typeMatches) schemaTypes.push(match[1]);
@@ -417,6 +421,7 @@ function parseHtml(html, pageUrl) {
     h1s: h1Matches.filter(Boolean),
     canonical,
     schemaTypes: [...new Set(schemaTypes)],
+    jsonLd,
     hasLocalSchema: schemaTypes.some((type) => LOCAL_SCHEMA_TYPES.has(String(type).toLowerCase())),
     imagesTotal: imgTags.length,
     imagesMissingAlt,
@@ -428,6 +433,7 @@ function parseHtml(html, pageUrl) {
     buttonCount,
     hasCta,
     textSample: stripTags(html).slice(0, 8000).toLowerCase(),
+    visibleText: stripTags(html).slice(0, 12000),
     hasViewport: metaTags.some((tag) => attr(tag, "name").toLowerCase() === "viewport"),
     htmlLang: Boolean(attr((html.match(/<html\b[^>]*>/i) || [""])[0], "lang")),
     httpsLinksMixed: /<(?:script|img|link)[^>]+(?:src|href)=["']http:\/\//i.test(html),
@@ -447,6 +453,17 @@ function collectSchemaTypes(node, out) {
     for (const type of types) out.push(String(type));
   }
   if (node["@graph"]) collectSchemaTypes(node["@graph"], out);
+}
+
+function collectJsonLdNodes(node, out) {
+  if (!node) return;
+  if (Array.isArray(node)) {
+    for (const item of node) collectJsonLdNodes(item, out);
+    return;
+  }
+  if (typeof node !== "object") return;
+  out.push(node);
+  if (node["@graph"]) collectJsonLdNodes(node["@graph"], out);
 }
 
 function keywordPresent(parsed, keyword) {
@@ -616,6 +633,8 @@ function buildReport({
   url,
   finalUrl,
   keyword,
+  manualKeyword,
+  detected,
   businessName,
   loadTimeMs,
   https,
@@ -626,6 +645,7 @@ function buildReport({
   pageSpeedMobile,
   pageSpeedDesktop,
 }) {
+  const detection = detected || emptyDetection();
   const keywordHit = keywordPresent(parsed, keyword);
   const brokenLinks = linkResults.filter((item) => item.broken);
   const titleLen = parsed.title.length;
@@ -719,11 +739,37 @@ function buildReport({
         : "No LocalBusiness JSON-LD schema was found.",
     fix: "Add LocalBusiness JSON-LD with name, address, phone, hours, and geo coordinates.",
   });
+  addCheck({
+    id: "detected-city",
+    category: "seo",
+    label: "City / location on homepage",
+    passed: Boolean(detection.cityDetected && detection.cityInTitleH1),
+    severity: "medium",
+    detail: detection.cityDetected
+      ? detection.cityInTitleH1
+        ? `Google can see the location “${detection.city}” in the homepage title or H1.`
+        : `Location “${detection.city}” was found on the homepage, but it is missing from the title and H1.`
+      : `${NOT_DETECTED}. Add the city you serve to the title, H1, LocalBusiness schema, and visible address.`,
+    fix: "Put the city you serve in the title, H1, LocalBusiness schema, and a visible address.",
+  });
+  addCheck({
+    id: "detected-service",
+    category: "seo",
+    label: "Main service / keyword on homepage",
+    passed: Boolean(detection.serviceDetected && detection.serviceInTitleH1),
+    severity: "medium",
+    detail: detection.serviceDetected
+      ? detection.serviceInTitleH1
+        ? `Google can see the main service “${detection.service}” in the homepage title or H1.`
+        : `Main service “${detection.service}” was inferred from the homepage, but it is missing from the title and H1.`
+      : `${NOT_DETECTED}. Name the primary service in the title and H1 so Google knows what you offer.`,
+    fix: "Name the primary service in the title, H1, and opening copy.",
+  });
   if (keyword) {
     addCheck({
       id: "keyword",
       category: "seo",
-      label: "Target keyword presence",
+      label: manualKeyword ? "Target keyword presence" : "Inferred local keyword presence",
       passed: Boolean(keywordHit),
       severity: "medium",
       detail: keywordHit
@@ -874,7 +920,8 @@ function buildReport({
     url,
     finalUrl,
     keyword: keyword || "",
-    businessName: businessName || "",
+    detected: detection,
+    businessName: businessName || detection.signals?.schemaName || "",
     scannedAt: new Date().toISOString(),
     loadTimeMs,
     overallScore,
@@ -917,6 +964,9 @@ function buildReport({
           sitemap: sitemap.ok,
           localSchema: parsed.hasLocalSchema,
           keywordHit,
+          detectedCity: detection.city,
+          detectedService: detection.service,
+          inferredKeyword: detection.inferredKeyword,
         },
       },
       links: {
@@ -1005,6 +1055,9 @@ async function gradeWebsite({ url, keyword, businessName }) {
   }
   const html = await readLimitedText(response, MAX_HTML_BYTES);
   const parsed = parseHtml(html, finalUrl);
+  const detected = detectHomepage({ html, parsed, pageUrl: finalUrl });
+  const manualKeyword = String(keyword || "").trim();
+  const keywordForCheck = manualKeyword || detected.inferredKeyword || "";
   const origin = new URL(finalUrl).origin;
   const https = finalUrl.startsWith("https://");
 
@@ -1027,7 +1080,9 @@ async function gradeWebsite({ url, keyword, businessName }) {
   return buildReport({
     url: normalized,
     finalUrl,
-    keyword: String(keyword || "").trim(),
+    keyword: keywordForCheck,
+    manualKeyword,
+    detected,
     businessName: String(businessName || "").trim(),
     loadTimeMs,
     https,

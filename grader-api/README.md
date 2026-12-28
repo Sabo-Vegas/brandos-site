@@ -14,6 +14,8 @@ The server listens on `0.0.0.0:$PORT` (default `8787`).
 - `GET /health` — liveness check
 - `POST /api/grade` — body `{ "url": "https://example.com", "keyword": "optional keyword" }`
 
+The scanner auto-detects city/location and primary service from the homepage title, H1, meta description, JSON-LD, visible address, and phone area-code hints. The response includes `detected: { city, service, inferredKeyword, signals }`. If a caller still sends `keyword`, that value is used for the local SEO check; otherwise the inferred keyword is used. When a city or service cannot be confidently detected, the API returns `Not clearly detected on homepage`.
+
 Optional environment variables:
 
 - `PORT` — listen port

@@ -30,12 +30,27 @@ export type GradeCategory = {
   details?: Record<string, unknown>;
 };
 
+export const NOT_DETECTED = "Not clearly detected on homepage";
+
+export type DetectedHomepage = {
+  city: string;
+  service: string;
+  inferredKeyword: string;
+  cityDetected: boolean;
+  serviceDetected: boolean;
+  cityInTitleH1: boolean;
+  serviceInTitleH1: boolean;
+  notes: string[];
+  signals?: Record<string, unknown>;
+};
+
 export type GradeReport = {
   ok: true;
   source: GradeSource;
   url: string;
   finalUrl: string;
   keyword: string;
+  detected?: DetectedHomepage;
   businessName: string;
   scannedAt: string;
   loadTimeMs: number | null;
@@ -68,10 +83,41 @@ export type GradeLead = {
   phone: string;
   website: string;
   keyword: string;
+  detectedCity: string;
+  detectedService: string;
   grade: string;
   score: number;
   topIssues: string[];
 };
+
+export function detectedFromReport(report: GradeReport): DetectedHomepage {
+  if (report.detected?.city || report.detected?.service) {
+    return {
+      city: report.detected.city || NOT_DETECTED,
+      service: report.detected.service || NOT_DETECTED,
+      inferredKeyword: report.detected.inferredKeyword || report.keyword || "",
+      cityDetected: Boolean(report.detected.cityDetected),
+      serviceDetected: Boolean(report.detected.serviceDetected),
+      cityInTitleH1: Boolean(report.detected.cityInTitleH1),
+      serviceInTitleH1: Boolean(report.detected.serviceInTitleH1),
+      notes: Array.isArray(report.detected.notes) ? report.detected.notes : [],
+      signals: report.detected.signals,
+    };
+  }
+  return {
+    city: NOT_DETECTED,
+    service: NOT_DETECTED,
+    inferredKeyword: report.keyword || "",
+    cityDetected: false,
+    serviceDetected: false,
+    cityInTitleH1: false,
+    serviceInTitleH1: false,
+    notes: [
+      "City / location is not clearly stated on the homepage title, H1, schema, or address.",
+      "Main service / keyword is not clearly stated on the homepage title, H1, or schema.",
+    ],
+  };
+}
 
 type PageSpeedAudit = {
   id?: string;
@@ -367,6 +413,18 @@ function buildPageSpeedReport(
     url,
     finalUrl: mobile.lighthouseResult?.finalUrl || url,
     keyword,
+    detected: {
+      city: NOT_DETECTED,
+      service: NOT_DETECTED,
+      inferredKeyword: keyword,
+      cityDetected: false,
+      serviceDetected: false,
+      cityInTitleH1: false,
+      serviceInTitleH1: false,
+      notes: [
+        "This fallback scan could not read homepage city or service signals.",
+      ],
+    },
     businessName,
     scannedAt: new Date().toISOString(),
     loadTimeMs,
@@ -557,7 +615,9 @@ export async function submitGraderLead(lead: GradeLead): Promise<LeadSubmitResul
         phone: lead.phone,
         email: lead.email,
         url: lead.website,
-        keyword: lead.keyword || "Not provided",
+        keyword: lead.keyword || lead.detectedService || "Not provided",
+        detectedCity: lead.detectedCity || NOT_DETECTED,
+        detectedService: lead.detectedService || NOT_DETECTED,
         letterGrade: lead.grade,
         overallScore: String(lead.score),
         topFailedChecks: lead.topIssues.join(" | ") || "None listed",
@@ -565,7 +625,9 @@ export async function submitGraderLead(lead: GradeLead): Promise<LeadSubmitResul
         Email: lead.email,
         Phone: lead.phone,
         "Website URL": lead.website,
-        "Target Keyword / City": lead.keyword || "Not provided",
+        "Detected Location / City": lead.detectedCity || NOT_DETECTED,
+        "Detected Main Service / Keyword": lead.detectedService || NOT_DETECTED,
+        "Inferred Local Keyword": lead.keyword || "Not provided",
         "Letter Grade": lead.grade,
         "Overall Score": String(lead.score),
         "Top Failed Checks": lead.topIssues.join(" | ") || "None listed",

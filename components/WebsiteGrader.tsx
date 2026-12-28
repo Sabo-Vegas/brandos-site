@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKING_URL } from "@/lib/leads";
 import {
+  detectedFromReport,
   gradeWebsite,
   publicScanError,
   submitGraderLead,
@@ -131,7 +132,6 @@ function LockedReportPreview() {
 
 export function WebsiteGrader() {
   const [url, setUrl] = useState("");
-  const [keyword, setKeyword] = useState("");
   const [error, setError] = useState("");
   const [scanning, setScanning] = useState(false);
   const [scanStep, setScanStep] = useState(0);
@@ -161,6 +161,7 @@ export function WebsiteGrader() {
     return [report.categories.speed, report.categories.seo, report.categories.links, report.categories.conversion];
   }, [report]);
 
+  const detected = report ? detectedFromReport(report) : null;
   const issueCount = report ? failedIssueCount(report) : 0;
 
   function resetScanState() {
@@ -189,7 +190,6 @@ export function WebsiteGrader() {
 
     const result = await gradeWebsite({
       url: normalized,
-      keyword,
     });
     timers.forEach((timer) => window.clearTimeout(timer));
     setScanning(false);
@@ -229,12 +229,15 @@ export function WebsiteGrader() {
 
     setSubmitting(true);
     setLeadError("");
+    const detectedLead = detectedFromReport(report);
     const delivery = await submitGraderLead({
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
       website: report.finalUrl || report.url,
-      keyword: keyword.trim() || report.keyword,
+      keyword: detectedLead.inferredKeyword || report.keyword,
+      detectedCity: detectedLead.city,
+      detectedService: detectedLead.service,
       grade: report.letterGrade,
       score: report.overallScore,
       topIssues: report.topIssues.map((issue) => issue.title),
@@ -261,13 +264,13 @@ export function WebsiteGrader() {
         See how your website looks to Google — and to paying customers.
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-7 text-slate sm:text-lg">
-        Paste a URL for a live scan of speed, SEO, broken links, and conversion tracking. Get your letter grade first, then unlock the specific issues and Fix-It Action Plan.
+        Paste a URL for a live scan of speed, SEO, broken links, and conversion tracking. We detect the city and main service Google can see on your homepage. Get your letter grade first, then unlock the specific issues and Fix-It Action Plan.
       </p>
 
       <form onSubmit={onScan} className="card mt-8 rounded-[28px] p-5 sm:p-6" noValidate>
         <p className="text-sm font-semibold text-coral">Step 1 of 2 · Free URL scan</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <label className="md:col-span-2">
+        <div className="mt-4">
+          <label>
             <span className="mb-2 block text-sm font-semibold">Website URL</span>
             <input
               className="field"
@@ -281,16 +284,6 @@ export function WebsiteGrader() {
               inputMode="url"
               autoComplete="url"
               required
-            />
-          </label>
-          <label className="md:col-span-2">
-            <span className="mb-2 block text-sm font-semibold">Target Keyword / City (optional)</span>
-            <input
-              className="field"
-              name="keyword"
-              placeholder='e.g. "Las Vegas party bus"'
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
             />
           </label>
         </div>
@@ -334,6 +327,40 @@ export function WebsiteGrader() {
                 ) : null}
               </div>
             </div>
+            {detected ? (
+              <div className="border-t border-line px-6 py-5 sm:px-8">
+                <p className="text-sm font-semibold text-coral">What Google currently sees on your homepage</p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-line bg-warm px-4 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate">Detected Location / City</p>
+                    <p className={`mt-1 font-display text-xl font-semibold ${detected.cityDetected ? "text-ink" : "text-coral"}`}>
+                      {detected.city}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-line bg-warm px-4 py-3">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate">
+                      Detected Main Service / Keyword
+                    </p>
+                    <p className={`mt-1 font-display text-xl font-semibold ${detected.serviceDetected ? "text-ink" : "text-coral"}`}>
+                      {detected.service}
+                    </p>
+                  </div>
+                </div>
+                {detected.notes.length ? (
+                  <ul className="mt-3 space-y-1">
+                    {detected.notes.map((note) => (
+                      <li key={note} className="text-sm leading-6 text-slate">
+                        {note}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-3 text-sm leading-6 text-slate">
+                    City and main service both appear in the homepage title or H1.
+                  </p>
+                )}
+              </div>
+            ) : null}
           </section>
 
           <section className="grid gap-4 md:grid-cols-2">
