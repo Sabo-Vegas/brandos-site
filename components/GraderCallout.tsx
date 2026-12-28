@@ -11,7 +11,7 @@ export function GraderCallout() {
               Grade your website in under a minute.
             </h2>
             <p className="mt-3 max-w-xl text-slate">
-              Paste a URL for a live scan of speed, Google visibility, broken links, and conversion tracking. See the letter grade first, then unlock the issues to fix.
+              Paste a URL for a live scan of speed, Google visibility, broken links, and conversion tracking. See the letter grade first, then we email the issues to fix.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link href="/grader/" className="btn-primary inline-flex">

@@ -2,12 +2,13 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKING_URL } from "@/lib/leads";
+import { EMAIL_ERROR, PHONE_ERROR, isValidName, validateEmailFormat, validatePhone } from "@/lib/contact";
 import {
   detectedFromReport,
+  emailedStorageKey,
   gradeWebsite,
   publicScanError,
   submitGraderLead,
-  unlockStorageKey,
   type GradeCategory,
   type GradeReport,
 } from "@/lib/grader";
@@ -19,9 +20,6 @@ const SCAN_STEPS = [
   "Sampling links and images",
   "Measuring speed and mobile readiness",
 ];
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^[+()\d\s.-]{7,24}$/;
 
 const LOCKED_ISSUE_TEASERS = [
   "Search snippet and heading signals",
@@ -49,18 +47,6 @@ function gradeTone(grade: string): string {
   return "bg-coral/15 text-coral";
 }
 
-function isValidName(value: string): boolean {
-  return value.trim().length >= 2;
-}
-
-function isValidEmail(value: string): boolean {
-  return EMAIL_PATTERN.test(value.trim());
-}
-
-function isValidPhone(value: string): boolean {
-  return PHONE_PATTERN.test(value.trim());
-}
-
 function failedIssueCount(report: GradeReport): number {
   const fromChecks = report.checks.filter((check) => !check.passed).length;
   return fromChecks || report.topIssues.length;
@@ -68,12 +54,20 @@ function failedIssueCount(report: GradeReport): number {
 
 function hookBannerCopy(count: number): string {
   if (count <= 0) {
-    return "Your scan looks strong — unlock the full checklist to confirm every check";
+    return "Your scan looks strong — get the full checklist emailed so you can confirm every check";
   }
   if (count === 1) {
     return "We found 1 issue hurting your Google visibility & leads";
   }
   return `We found ${count} issues hurting your Google visibility & leads`;
+}
+
+function reportDomain(report: GradeReport): string {
+  try {
+    return new URL(report.finalUrl || report.url).hostname.replace(/^www\./, "");
+  } catch {
+    return report.finalUrl || report.url;
+  }
 }
 
 function CategoryCard({ category }: { category: GradeCategory }) {
@@ -103,7 +97,7 @@ function LockedReportPreview() {
                   {index + 1}. {title}
                 </p>
                 <p className="mt-1 text-sm leading-6 text-slate">
-                  Specific findings, page evidence, and the recommended fix stay locked until you unlock this scan.
+                  Specific findings, page evidence, and the recommended fix stay locked on this page. We email the full report to your inbox.
                 </p>
               </li>
             ))}
@@ -136,7 +130,8 @@ export function WebsiteGrader() {
   const [scanning, setScanning] = useState(false);
   const [scanStep, setScanStep] = useState(0);
   const [report, setReport] = useState<GradeReport | null>(null);
-  const [unlocked, setUnlocked] = useState(false);
+  const [emailed, setEmailed] = useState(false);
+  const [emailedTo, setEmailedTo] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -144,7 +139,7 @@ export function WebsiteGrader() {
   const [leadError, setLeadError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const resultsRef = useRef<HTMLDivElement | null>(null);
-  const unlockedRef = useRef<HTMLDivElement | null>(null);
+  const confirmationRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!report) return;
@@ -152,9 +147,9 @@ export function WebsiteGrader() {
   }, [report]);
 
   useEffect(() => {
-    if (!unlocked) return;
-    unlockedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [unlocked]);
+    if (!emailed) return;
+    confirmationRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [emailed]);
 
   const categoryList = useMemo(() => {
     if (!report) return [];
@@ -168,7 +163,8 @@ export function WebsiteGrader() {
     setError("");
     setLeadError("");
     setReport(null);
-    setUnlocked(false);
+    setEmailed(false);
+    setEmailedTo("");
   }
 
   async function onScan(event: FormEvent) {
@@ -201,13 +197,17 @@ export function WebsiteGrader() {
 
     setReport(result);
     try {
-      setUnlocked(sessionStorage.getItem(unlockStorageKey(result.finalUrl || result.url)) === "1");
+      const stored = sessionStorage.getItem(emailedStorageKey(result.finalUrl || result.url));
+      if (stored) {
+        setEmailed(true);
+        setEmailedTo(stored);
+      }
     } catch {
-      setUnlocked(false);
+      setEmailed(false);
     }
   }
 
-  async function onUnlock(event: FormEvent) {
+  async function onEmailReport(event: FormEvent) {
     event.preventDefault();
     if (!report) return;
     if (honey.trim()) {
@@ -218,29 +218,24 @@ export function WebsiteGrader() {
       setLeadError("Enter your name.");
       return;
     }
-    if (!isValidPhone(phone)) {
-      setLeadError("Enter a valid phone number.");
+    const phoneCheck = validatePhone(phone);
+    if (!phoneCheck.ok) {
+      setLeadError(phoneCheck.error || PHONE_ERROR);
       return;
     }
-    if (!isValidEmail(email)) {
-      setLeadError("Enter a valid email.");
+    const emailCheck = validateEmailFormat(email);
+    if (!emailCheck.ok) {
+      setLeadError(emailCheck.error || EMAIL_ERROR);
       return;
     }
 
     setSubmitting(true);
     setLeadError("");
-    const detectedLead = detectedFromReport(report);
     const delivery = await submitGraderLead({
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
-      website: report.finalUrl || report.url,
-      keyword: detectedLead.inferredKeyword || report.keyword,
-      detectedCity: detectedLead.city,
-      detectedService: detectedLead.service,
-      grade: report.letterGrade,
-      score: report.overallScore,
-      topIssues: report.topIssues.map((issue) => issue.title),
+      report,
     });
     setSubmitting(false);
 
@@ -249,11 +244,13 @@ export function WebsiteGrader() {
       return;
     }
 
-    setUnlocked(true);
+    const deliveredTo = email.trim();
+    setEmailed(true);
+    setEmailedTo(deliveredTo);
     try {
-      sessionStorage.setItem(unlockStorageKey(report.finalUrl || report.url), "1");
+      sessionStorage.setItem(emailedStorageKey(report.finalUrl || report.url), deliveredTo);
     } catch {
-      // Private browsing can block storage. The checklist still unlocks in memory.
+      // Private browsing can block storage. The confirmation still shows in memory.
     }
   }
 
@@ -264,7 +261,7 @@ export function WebsiteGrader() {
         See how your website looks to Google — and to paying customers.
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-7 text-slate sm:text-lg">
-        Paste a URL for a live scan of speed, SEO, broken links, and conversion tracking. We detect the city and main service Google can see on your homepage. Get your letter grade first, then unlock the specific issues and Fix-It Action Plan.
+        Paste a URL for a live scan of speed, SEO, broken links, and conversion tracking. We detect the city and main service Google can see on your homepage. Get your letter grade first, then we email the specific issues and Fix-It Action Plan.
       </p>
 
       <form onSubmit={onScan} className="card mt-8 rounded-[28px] p-5 sm:p-6" noValidate>
@@ -375,136 +372,101 @@ export function WebsiteGrader() {
               {hookBannerCopy(issueCount)}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
-              Your letter grade and category scores are ready. Unlock the specific findings and the prioritized Fix-It Action Plan below.
+              Your letter grade and category scores are ready. Enter a real email and we will send the specific findings and the prioritized Fix-It Action Plan to your inbox.
             </p>
           </section>
 
-          {!unlocked ? (
-            <>
-              <section className="card rounded-[28px] p-5 sm:p-6">
-                <p className="eyebrow">Step 2 of 2 · Unlock your report</p>
-                <h2 className="font-display mt-2 text-2xl font-semibold">See the issues costing you leads</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
-                  Enter your name, phone, and email to unlock every specific issue from this scan and the Full Fix-It Action Plan.
-                </p>
-                <form onSubmit={onUnlock} className="mt-5 grid gap-3 md:grid-cols-3" noValidate>
-                  <label>
-                    <span className="mb-2 block text-sm font-semibold">Name</span>
-                    <input
-                      className="field"
-                      name="name"
-                      placeholder="Your name"
-                      value={name}
-                      onChange={(event) => {
-                        setName(event.target.value);
-                        setLeadError("");
-                      }}
-                      autoComplete="name"
-                      required
-                    />
-                  </label>
-                  <label>
-                    <span className="mb-2 block text-sm font-semibold">Phone</span>
-                    <input
-                      className="field"
-                      name="phone"
-                      placeholder="(702) 555-0123"
-                      value={phone}
-                      onChange={(event) => {
-                        setPhone(event.target.value);
-                        setLeadError("");
-                      }}
-                      inputMode="tel"
-                      autoComplete="tel"
-                      required
-                    />
-                  </label>
-                  <label>
-                    <span className="mb-2 block text-sm font-semibold">Email</span>
-                    <input
-                      className="field"
-                      name="email"
-                      placeholder="you@yourbrand.com"
-                      type="email"
-                      value={email}
-                      onChange={(event) => {
-                        setEmail(event.target.value);
-                        setLeadError("");
-                      }}
-                      autoComplete="email"
-                      required
-                    />
-                  </label>
+          {!emailed ? (
+            <section className="card rounded-[28px] p-5 sm:p-6">
+              <p className="eyebrow">Step 2 of 2 · Email your report</p>
+              <h2 className="font-display mt-2 text-2xl font-semibold">Get the issues costing you leads</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
+                Enter your name, phone, and a real email. We will send your Full Fix-It Action Plan straight to your inbox.
+              </p>
+              <form onSubmit={onEmailReport} className="mt-5 grid gap-3 md:grid-cols-3" noValidate>
+                <label>
+                  <span className="mb-2 block text-sm font-semibold">Name</span>
                   <input
-                    className="hidden"
-                    name="company"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={honey}
-                    onChange={(event) => setHoney(event.target.value)}
-                    aria-hidden="true"
+                    className="field"
+                    name="name"
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                      setLeadError("");
+                    }}
+                    autoComplete="name"
+                    required
                   />
-                  <button type="submit" className="btn-primary inline-flex md:col-span-3" disabled={submitting}>
-                    {submitting ? "Unlocking…" : "Unlock my Full Fix-It Action Plan"}
-                  </button>
-                </form>
-                {leadError ? <p className="mt-3 text-sm text-coral">{leadError}</p> : null}
-              </section>
-              <LockedReportPreview />
-            </>
+                </label>
+                <label>
+                  <span className="mb-2 block text-sm font-semibold">Phone</span>
+                  <input
+                    className="field"
+                    name="phone"
+                    placeholder="(702) 908-3454"
+                    value={phone}
+                    onChange={(event) => {
+                      setPhone(event.target.value);
+                      setLeadError("");
+                    }}
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                  />
+                </label>
+                <label>
+                  <span className="mb-2 block text-sm font-semibold">Email</span>
+                  <input
+                    className="field"
+                    name="email"
+                    placeholder="you@yourbrand.com"
+                    type="email"
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setLeadError("");
+                    }}
+                    autoComplete="email"
+                    required
+                  />
+                </label>
+                <input
+                  className="hidden"
+                  name="company"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honey}
+                  onChange={(event) => setHoney(event.target.value)}
+                  aria-hidden="true"
+                />
+                <button type="submit" className="btn-primary inline-flex md:col-span-3" disabled={submitting}>
+                  {submitting ? "Sending your report…" : "Email Me My Full Fix-It Action Plan"}
+                </button>
+              </form>
+              <p className="mt-3 text-sm leading-6 text-slate">
+                We email the full report, including every specific issue and the prioritized Fix-It Action Plan. Use an inbox you can open.
+              </p>
+              {leadError ? <p className="mt-3 text-sm text-coral">{leadError}</p> : null}
+            </section>
           ) : (
-            <section ref={unlockedRef} className="space-y-5 scroll-mt-24">
-              <div className="card rounded-[28px] p-5 sm:p-6">
-                <h2 className="font-display text-2xl font-semibold">Top issues to fix first</h2>
-                {report.topIssues.length ? (
-                  <ol className="mt-4 space-y-3">
-                    {report.topIssues.map((issue, index) => (
-                      <li key={issue.id} className="rounded-2xl border border-line bg-warm px-4 py-3">
-                        <p className="text-sm font-semibold text-coral">
-                          {index + 1}. {issue.title}
-                        </p>
-                        <p className="mt-1 text-sm leading-6 text-slate">{issue.detail}</p>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="mt-3 text-sm text-slate">
-                    No major issues jumped out in this live scan. Keep the site fast and tracked.
-                  </p>
-                )}
-              </div>
-              <div className="card rounded-[28px] p-5 sm:p-6">
-                <h2 className="font-display text-2xl font-semibold">Full Fix-It Action Plan</h2>
-                <p className="mt-2 text-sm text-slate">Prioritized from this live scan. Start at the top.</p>
-                <ul className="mt-4 space-y-3">
-                  {report.fixChecklist.map((item) => (
-                    <li key={item.id} className="rounded-2xl border border-line px-4 py-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="font-semibold">{item.title}</p>
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            item.passed ? "bg-emerald/15 text-emerald" : "bg-coral/15 text-coral"
-                          }`}
-                        >
-                          {item.passed ? "Passed" : "Fix this"}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-sm leading-6 text-slate">{item.detail}</p>
-                      {!item.passed ? <p className="mt-2 text-sm font-medium text-ink">{item.fix}</p> : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <section ref={confirmationRef} className="card rounded-[28px] p-5 sm:p-6 scroll-mt-24">
+              <p className="eyebrow">Report sent</p>
+              <h2 className="font-display mt-2 text-2xl font-semibold">Check your inbox!</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
+                We just emailed your Full Fix-It Action Plan for {reportDomain(report)} to {emailedTo}. Don&apos;t see it? Check Spam or Promotions.
+              </p>
               <a
                 href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary inline-flex w-full justify-center text-center sm:w-auto"
+                className="btn-primary mt-5 inline-flex w-full justify-center text-center sm:w-auto"
               >
-                Have BrandOS Fix This For You — Book a Free 15-Min Call
+                Book a free 15-minute strategy call
               </a>
             </section>
           )}
+          <LockedReportPreview />
         </div>
       ) : null}
     </div>

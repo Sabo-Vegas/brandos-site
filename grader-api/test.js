@@ -138,6 +138,278 @@ test("detects city and service from homepage schema, title, and address", () => 
   assert.match(detected.inferredKeyword, /Party Bus/i);
 });
 
+test("rejects fake emails, disposable domains, and fake phone numbers", () => {
+  const {
+    EMAIL_ERROR,
+    PHONE_ERROR,
+    validateEmailFormat,
+    validatePhone,
+  } = require("./validate");
+
+  for (const email of [
+    "not-an-email",
+    "user@",
+    "user@localhost",
+    "user@example.com",
+    "user@test.com",
+    "user@asdf.com",
+    "user@fake.com",
+    "user@mailinator.com",
+    "user@guerrillamail.com",
+    "user@tempmail.com",
+    "user@10minutemail.com",
+    "user@yopmail.com",
+    "user@trashmail.com",
+    "user@sharklasers.com",
+    "user@throwawaymail.com",
+    "user@inbox.mailinator.com",
+  ]) {
+    const result = validateEmailFormat(email);
+    assert.equal(result.ok, false, email);
+    assert.equal(result.error, EMAIL_ERROR);
+  }
+
+  assert.equal(validateEmailFormat("alex@gmail.com").ok, true);
+  assert.equal(validateEmailFormat("Alex.Lead+scan@company.co").ok, true);
+
+  for (const phone of [
+    "111-111-1111",
+    "000-000-0000",
+    "123-456-7890",
+    "012-345-6789",
+    "(702) 555-0123",
+    "555-0100",
+    "12345",
+    "abcdefghij",
+  ]) {
+    const result = validatePhone(phone);
+    assert.equal(result.ok, false, phone);
+    assert.equal(result.error, PHONE_ERROR);
+  }
+
+  assert.equal(validatePhone("(702) 908-3454").ok, true);
+  assert.equal(validatePhone("+1 702 908 3454").ok, true);
+  assert.equal(validatePhone("+44 20 7946 0958").ok, true);
+});
+
+test("rejects email domains with no MX records", async () => {
+  require("./test-mx-stub");
+  const { EMAIL_ERROR, validateEmailForDelivery } = require("./validate");
+  const missing = await validateEmailForDelivery("owner@no-mx-brandos-grader.invalid");
+  assert.equal(missing.ok, false);
+  assert.equal(missing.error, EMAIL_ERROR);
+
+  const real = await validateEmailForDelivery("owner@gmail.com");
+  assert.equal(real.ok, true);
+  assert.equal(real.email, "owner@gmail.com");
+});
+
+test("send-report emails the visitor and lead alert through SendGrid", async () => {
+  const { sendGraderReport } = require("./mail");
+  const previousKey = process.env.SENDGRID_API_KEY;
+  process.env.SENDGRID_API_KEY = "test-sendgrid-key";
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url: String(url), body: options && options.body ? JSON.parse(options.body) : null });
+    if (String(url).includes("api.sendgrid.com")) {
+      return { ok: true, status: 202 };
+    }
+    return { ok: true, status: 200 };
+  };
+
+  try {
+    const result = await sendGraderReport(
+      {
+        contact: {
+          name: "Alex Rivera",
+          phone: "(702) 908-3454",
+          email: "alex@brandos-test.com",
+        },
+        report: {
+          url: "https://example.com",
+          finalUrl: "https://example.com/",
+          letterGrade: "C",
+          overallScore: 72,
+          detected: { city: "Las Vegas", service: "Party Bus Rental" },
+          categories: {
+            speed: { label: "Speed & Mobile", score: 61, summary: "Mobile needs work" },
+            seo: { label: "SEO & Google Visibility", score: 74, summary: "Title is present" },
+            links: { label: "Broken Links & Images", score: 80, summary: "1 broken link" },
+            conversion: { label: "Conversion & Tracking", score: 55, summary: "No click-to-call" },
+          },
+          topIssues: [
+            {
+              id: "tel-link",
+              title: "Clickable phone number",
+              detail: "No clickable tel: phone link was found.",
+              fix: "Add a tap-to-call tel: link in the header and footer.",
+            },
+          ],
+          fixChecklist: [
+            {
+              id: "tel-link",
+              title: "Clickable phone number",
+              passed: false,
+              detail: "No clickable tel: phone link was found.",
+              fix: "Add a tap-to-call tel: link in the header and footer.",
+            },
+          ],
+        },
+      },
+      fetchImpl,
+    );
+    assert.equal(result.ok, true);
+    const sendgridCalls = calls.filter((call) => call.url.includes("api.sendgrid.com"));
+    assert.equal(sendgridCalls.length, 2);
+    assert.equal(sendgridCalls[0].body.personalizations[0].to[0].email, "alex@brandos-test.com");
+    assert.match(sendgridCalls[0].body.subject, /Fix-It Action Plan/);
+    assert.match(sendgridCalls[0].body.content[1].value, /Party Bus Rental/);
+    assert.match(sendgridCalls[0].body.content[1].value, /Clickable phone number/);
+    assert.equal(sendgridCalls[1].body.personalizations[0].to[0].email, "webandappbuildersvegas@gmail.com");
+    assert.match(sendgridCalls[1].body.subject, /New BrandOS Website Grader Lead/);
+  } finally {
+    if (previousKey == null) delete process.env.SENDGRID_API_KEY;
+    else process.env.SENDGRID_API_KEY = previousKey;
+  }
+});
+
+test("send-report returns a JSON error when SendGrid is missing or rejects the message", async () => {
+  const { sendGraderReport } = require("./mail");
+  const previousKey = process.env.SENDGRID_API_KEY;
+  delete process.env.SENDGRID_API_KEY;
+  await assert.rejects(
+    () =>
+      sendGraderReport({
+        contact: { name: "Alex Rivera", phone: "(702) 908-3454", email: "alex@gmail.com" },
+        report: { url: "https://example.com", letterGrade: "B", overallScore: 84 },
+      }),
+    /Email delivery is not configured/,
+  );
+
+  process.env.SENDGRID_API_KEY = "bad-key";
+  await assert.rejects(
+    () =>
+      sendGraderReport(
+        {
+          contact: { name: "Alex Rivera", phone: "(702) 908-3454", email: "alex@gmail.com" },
+          report: { url: "https://example.com", letterGrade: "B", overallScore: 84 },
+        },
+        async () => ({ ok: false, status: 401 }),
+      ),
+    /We could not email your report/,
+  );
+  if (previousKey == null) delete process.env.SENDGRID_API_KEY;
+  else process.env.SENDGRID_API_KEY = previousKey;
+});
+
+test("POST /api/send-report validates contact details and never pretends a report was emailed", async (t) => {
+  const child = spawn(process.execPath, ["--require", "./test-mx-stub.js", "server.js"], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: "18788", SENDGRID_API_KEY: "" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  t.after(() => {
+    if (child.exitCode == null) child.kill("SIGTERM");
+  });
+
+  const started = Date.now();
+  while (Date.now() - started < 8_000) {
+    if (child.exitCode != null) {
+      throw new Error(`grader API exited early with code ${child.exitCode}`);
+    }
+    try {
+      const health = await new Promise((resolve, reject) => {
+        const req = http.request("http://127.0.0.1:18788/health", { method: "GET" }, (res) => {
+          const chunks = [];
+          res.on("data", (chunk) => chunks.push(chunk));
+          res.on("end", () => resolve({ status: res.statusCode }));
+        });
+        req.on("error", reject);
+        req.end();
+      });
+      if (health.status === 200) break;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+
+  function post(body, origin = LIVE_ORIGIN) {
+    return new Promise((resolve, reject) => {
+      const payload = JSON.stringify(body);
+      const req = http.request(
+        "http://127.0.0.1:18788/api/send-report",
+        {
+          method: "POST",
+          headers: {
+            Origin: origin,
+            "Content-Type": "application/json",
+            "Content-Length": Buffer.byteLength(payload),
+          },
+        },
+        (res) => {
+          const chunks = [];
+          res.on("data", (chunk) => chunks.push(chunk));
+          res.on("end", () => {
+            resolve({
+              status: res.statusCode,
+              headers: res.headers,
+              data: JSON.parse(Buffer.concat(chunks).toString("utf8")),
+            });
+          });
+        },
+      );
+      req.on("error", reject);
+      req.write(payload);
+      req.end();
+    });
+  }
+
+  const preflight = await new Promise((resolve, reject) => {
+    const req = http.request(
+      "http://127.0.0.1:18788/api/send-report",
+      { method: "OPTIONS", headers: { Origin: LIVE_ORIGIN } },
+      (res) => {
+        res.resume();
+        res.on("end", () => resolve({ status: res.statusCode, headers: res.headers }));
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers["access-control-allow-origin"], LIVE_ORIGIN);
+
+  const fakeEmail = await post({
+    name: "Alex Rivera",
+    phone: "(702) 908-3454",
+    email: "alex@mailinator.com",
+    report: { url: "https://example.com", letterGrade: "C", overallScore: 70 },
+  });
+  assert.equal(fakeEmail.status, 400);
+  assert.equal(fakeEmail.data.ok, false);
+  assert.equal(fakeEmail.data.error, "Please enter a real email address so we can send your report.");
+
+  const fakePhone = await post({
+    name: "Alex Rivera",
+    phone: "123-456-7890",
+    email: "alex@gmail.com",
+    report: { url: "https://example.com", letterGrade: "C", overallScore: 70 },
+  });
+  assert.equal(fakePhone.status, 400);
+  assert.equal(fakePhone.data.error, "Please enter a valid phone number.");
+
+  const missingKey = await post({
+    name: "Alex Rivera",
+    phone: "(702) 908-3454",
+    email: "alex@gmail.com",
+    report: { url: "https://example.com", letterGrade: "C", overallScore: 70 },
+  });
+  assert.equal(missingKey.status, 503);
+  assert.equal(missingKey.data.ok, false);
+  assert.equal(missingKey.headers["access-control-allow-origin"], LIVE_ORIGIN);
+  assert.match(missingKey.data.error, /not configured|could not email/i);
+});
+
 test("does not invent a city or service for a generic homepage", () => {
   const { detectHomepage } = require("./detect");
   const detected = detectHomepage({

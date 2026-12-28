@@ -31,10 +31,10 @@ This app builds as a static export. On Render, create a Static Site with:
 npm run build
 ```
 
-Quiz leads post from the browser to FormSubmit. Strategy-call buttons open the Google Calendar booking page. The website grader calls `grader-api` first. Deploy `grader-api` as its own Render Web Service with start command `npm start` and health check `/health`. Optional: set `PAGESPEED_API_KEY` on that service. The site also shows a cookie consent banner and stores the choice in `brandos_cookie_consent`.
+Quiz leads post from the browser to FormSubmit. Strategy-call buttons open the Google Calendar booking page. The website grader calls `grader-api` first, then posts Step 2 to `POST /api/send-report` so the Full Fix-It Action Plan is emailed instead of unlocked on the page. Deploy `grader-api` as its own Render Web Service with start command `npm start` and health check `/health`. Optional: set `PAGESPEED_API_KEY` on that service. Required for emailed reports: set `SENDGRID_API_KEY`. Optional mail settings: `REPORT_FROM_EMAIL` and `LEAD_TO_EMAIL`. The site also shows a cookie consent banner and stores the choice in `brandos_cookie_consent`.
 
 ## What is included
 
 - Landing page with a looping showcase video, real photography, approval mockup, channels, pricing, and FAQ
 - Six-step quiz at `/quiz/marketing/`, including `?url=` from the homepage, ending in a delivered lead and a 30-day growth plan
-- Free website grader at `/grader/` with a URL-only live scan, auto-detected city and main service, letter grade, and a gated Fix-It Action Plan unlocked with name, phone, and email
+- Free website grader at `/grader/` with a URL-only live scan, auto-detected city and main service, letter grade, and a locked Fix-It Action Plan that is emailed after a real name, phone, and email are submitted

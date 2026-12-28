@@ -1,9 +1,9 @@
-import { FORMSUBMIT_ENDPOINT, type LeadSubmitResult } from "@/lib/leads";
+import type { LeadSubmitResult } from "@/lib/leads";
 import { normalizeWebsite } from "@/lib/quiz";
 
 export const DEFAULT_GRADER_API_URL = "https://brandos-grader-api.onrender.com/api/grade";
 export const GRADER_PATH = "/grader/";
-export const GRADER_UNLOCK_PREFIX = "brandos-grader-unlock:";
+export const GRADER_EMAILED_PREFIX = "brandos-grader-emailed:";
 
 export type GradeLetter = "A" | "B" | "C" | "D" | "F";
 export type CheckSeverity = "high" | "medium" | "low";
@@ -81,13 +81,7 @@ export type GradeLead = {
   name: string;
   email: string;
   phone: string;
-  website: string;
-  keyword: string;
-  detectedCity: string;
-  detectedService: string;
-  grade: string;
-  score: number;
-  topIssues: string[];
+  report: GradeReport;
 };
 
 export function detectedFromReport(report: GradeReport): DetectedHomepage {
@@ -168,6 +162,18 @@ function graderHealthUrl(): string {
     return url.toString();
   } catch {
     return "https://brandos-grader-api.onrender.com/health";
+  }
+}
+
+function graderSendReportUrl(): string {
+  try {
+    const url = new URL(graderApiUrl());
+    url.pathname = "/api/send-report";
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return "https://brandos-grader-api.onrender.com/api/send-report";
   }
 }
 
@@ -601,53 +607,42 @@ export async function gradeWebsite(input: {
 
 export async function submitGraderLead(lead: GradeLead): Promise<LeadSubmitResult> {
   try {
-    const response = await fetch(FORMSUBMIT_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        _subject: "New BrandOS Website Grader Lead",
-        _template: "table",
-        _replyto: lead.email,
-        name: lead.name,
-        phone: lead.phone,
-        email: lead.email,
-        url: lead.website,
-        keyword: lead.keyword || lead.detectedService || "Not provided",
-        detectedCity: lead.detectedCity || NOT_DETECTED,
-        detectedService: lead.detectedService || NOT_DETECTED,
-        letterGrade: lead.grade,
-        overallScore: String(lead.score),
-        topFailedChecks: lead.topIssues.join(" | ") || "None listed",
-        Name: lead.name,
-        Email: lead.email,
-        Phone: lead.phone,
-        "Website URL": lead.website,
-        "Detected Location / City": lead.detectedCity || NOT_DETECTED,
-        "Detected Main Service / Keyword": lead.detectedService || NOT_DETECTED,
-        "Inferred Local Keyword": lead.keyword || "Not provided",
-        "Letter Grade": lead.grade,
-        "Overall Score": String(lead.score),
-        "Top Failed Checks": lead.topIssues.join(" | ") || "None listed",
-      }),
-    });
+    await wakeGraderApi();
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 25_000);
+    let response: Response;
+    try {
+      response = await fetch(graderSendReportUrl(), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: lead.name,
+          phone: lead.phone,
+          email: lead.email,
+          report: lead.report,
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      window.clearTimeout(timer);
+    }
 
     const raw = await response.text();
-    let data: { success?: unknown; message?: unknown } | null = null;
+    let data: { ok?: unknown; error?: unknown; emailed?: unknown } | null = null;
     try {
-      data = raw ? (JSON.parse(raw) as { success?: unknown; message?: unknown }) : null;
+      data = raw ? (JSON.parse(raw) as { ok?: unknown; error?: unknown; emailed?: unknown }) : null;
     } catch {
       data = null;
     }
 
-    const accepted = data?.success === true || data?.success === "true";
-    if (!response.ok || !data || !accepted) {
+    if (!response.ok || !data || data.ok !== true || data.emailed !== true) {
       const message =
-        typeof data?.message === "string" && data.message.trim()
-          ? data.message.trim()
-          : "We could not send your details. Please try again.";
+        typeof data?.error === "string" && data.error.trim()
+          ? data.error.trim()
+          : "We could not email your report. Please try again.";
       return { ok: false, error: message };
     }
     return { ok: true };
@@ -656,6 +651,6 @@ export async function submitGraderLead(lead: GradeLead): Promise<LeadSubmitResul
   }
 }
 
-export function unlockStorageKey(url: string): string {
-  return `${GRADER_UNLOCK_PREFIX}${url}`;
+export function emailedStorageKey(url: string): string {
+  return `${GRADER_EMAILED_PREFIX}${url}`;
 }

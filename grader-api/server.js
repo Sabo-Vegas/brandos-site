@@ -4,6 +4,8 @@ const http = require("node:http");
 const dns = require("node:dns").promises;
 const { URL } = require("node:url");
 const { detectHomepage, emptyDetection, NOT_DETECTED } = require("./detect");
+const { validateLeadContact } = require("./validate");
+const { sendGraderReport, sendgridConfig } = require("./mail");
 
 const PORT = Number(process.env.PORT) || 8787;
 const PAGE_TIMEOUT_MS = 10_000;
@@ -1129,6 +1131,45 @@ const server = http.createServer(async (req, res) => {
         businessName: payload.businessName,
       });
       sendJson(res, 200, report, origin);
+      return;
+    }
+
+    if (req.method === "POST" && requestUrl.pathname === "/api/send-report") {
+      const raw = await readBody(req, 262_144);
+      let payload = {};
+      try {
+        payload = raw ? JSON.parse(raw) : {};
+      } catch {
+        sendJson(res, 400, { ok: false, error: "Send JSON with name, phone, email, and report." }, origin);
+        return;
+      }
+      const contact = await validateLeadContact({
+        name: payload.name,
+        phone: payload.phone,
+        email: payload.email,
+      });
+      if (!contact.ok) {
+        sendJson(res, 400, { ok: false, error: contact.error }, origin);
+        return;
+      }
+      if (!sendgridConfig().apiKey) {
+        sendJson(
+          res,
+          503,
+          { ok: false, error: "Email delivery is not configured. Please try again later." },
+          origin,
+        );
+        return;
+      }
+      const delivery = await sendGraderReport({
+        contact: {
+          name: contact.name,
+          phone: contact.phone,
+          email: contact.email,
+        },
+        report: payload.report,
+      });
+      sendJson(res, 200, { ok: true, emailed: true, domain: delivery.domain, email: delivery.email }, origin);
       return;
     }
 
