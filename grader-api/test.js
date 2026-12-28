@@ -410,6 +410,78 @@ test("POST /api/send-report validates contact details and never pretends a repor
   assert.match(missingKey.data.error, /not configured|could not email/i);
 });
 
+test("Step 1 scan alert emails Sabo without blocking or throwing on failure", async () => {
+  const { sendStep1ScanAlert, notifyStep1Scan, shouldSkipStep1Alert } = require("./mail");
+  const previousKey = process.env.SENDGRID_API_KEY;
+  const previousLeadTo = process.env.LEAD_TO_EMAIL;
+  process.env.SENDGRID_API_KEY = "test-sendgrid-key";
+  process.env.LEAD_TO_EMAIL = "webandappbuildersvegas@gmail.com";
+
+  const report = {
+    url: "https://yourvegaspartybus.com",
+    finalUrl: "https://yourvegaspartybus.com/",
+    letterGrade: "C",
+    overallScore: 73,
+    scannedAt: "2026-12-28T07:00:00.000Z",
+    detected: { city: "Las Vegas", service: "Party Bus Rental" },
+    categories: {
+      speed: { label: "Speed & Mobile", score: 61, summary: "Mobile needs work" },
+      seo: { label: "SEO & Google Visibility", score: 74, summary: "Title is present" },
+      links: { label: "Broken Links & Images", score: 80, summary: "1 broken link" },
+      conversion: { label: "Conversion & Tracking", score: 55, summary: "No click-to-call" },
+    },
+  };
+
+  try {
+    assert.equal(shouldSkipStep1Alert("https://example.com"), true);
+    assert.equal(shouldSkipStep1Alert("https://yourvegaspartybus.com/"), false);
+
+    const skipped = await sendStep1ScanAlert({ ...report, url: "https://example.com", finalUrl: "https://example.com/" });
+    assert.equal(skipped.skipped, true);
+
+    const calls = [];
+    const fetchImpl = async (url, options) => {
+      calls.push({ url: String(url), body: options && options.body ? JSON.parse(options.body) : null });
+      return { ok: true, status: 202 };
+    };
+    const sent = await sendStep1ScanAlert(report, fetchImpl);
+    assert.equal(sent.ok, true);
+    assert.equal(sent.skipped, false);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].body.personalizations[0].to[0].email, "webandappbuildersvegas@gmail.com");
+    assert.equal(calls[0].body.subject, "New Website Grader Scan (Step 1)");
+    assert.match(calls[0].body.content[0].value, /yourvegaspartybus\.com/);
+    assert.match(calls[0].body.content[0].value, /C · 73\/100/);
+    assert.match(calls[0].body.content[0].value, /Las Vegas/);
+    assert.match(calls[0].body.content[0].value, /Party Bus Rental/);
+    assert.match(calls[0].body.content[0].value, /Speed & Mobile: 61\/100/);
+    assert.match(calls[0].body.content[0].value, /SEO & Google Visibility: 74\/100/);
+    assert.match(calls[0].body.content[0].value, /Broken Links & Images: 80\/100/);
+    assert.match(calls[0].body.content[0].value, /Conversion & Tracking: 55\/100/);
+    assert.match(calls[0].body.content[0].value, /2026-12-28T07:00:00.000Z/);
+
+    await assert.rejects(() => sendStep1ScanAlert(report, async () => ({ ok: false, status: 401 })));
+
+    const errors = [];
+    const originalError = console.error;
+    console.error = (...args) => {
+      errors.push(args.join(" "));
+    };
+    try {
+      const failed = await notifyStep1Scan(report, async () => ({ ok: false, status: 500 }));
+      assert.equal(failed.ok, false);
+      assert.equal(errors.some((line) => /Step 1 scan alert failed/.test(line)), true);
+    } finally {
+      console.error = originalError;
+    }
+  } finally {
+    if (previousKey == null) delete process.env.SENDGRID_API_KEY;
+    else process.env.SENDGRID_API_KEY = previousKey;
+    if (previousLeadTo == null) delete process.env.LEAD_TO_EMAIL;
+    else process.env.LEAD_TO_EMAIL = previousLeadTo;
+  }
+});
+
 test("does not invent a city or service for a generic homepage", () => {
   const { detectHomepage } = require("./detect");
   const detected = detectHomepage({

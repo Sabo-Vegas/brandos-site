@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, RefObject, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, RefObject, useEffect, useRef, useState } from "react";
 import { BOOKING_URL } from "@/lib/leads";
 import { EMAIL_ERROR, PHONE_ERROR, isValidName, validateEmailFormat, validatePhone } from "@/lib/contact";
 import {
@@ -9,7 +9,6 @@ import {
   gradeWebsite,
   publicScanError,
   submitGraderLead,
-  type GradeCategory,
   type GradeReport,
 } from "@/lib/grader";
 import { normalizeWebsite } from "@/lib/quiz";
@@ -20,13 +19,6 @@ const SCAN_STEPS = [
   "Sampling links and images",
   "Measuring speed and mobile readiness",
 ];
-
-function scoreTone(score: number | null): string {
-  if (score == null) return "text-slate";
-  if (score >= 80) return "text-emerald";
-  if (score >= 60) return "text-amber";
-  return "text-coral";
-}
 
 function gradeTone(grade: string): string {
   if (grade === "A" || grade === "B") return "bg-emerald/15 text-emerald";
@@ -55,20 +47,6 @@ function reportDomain(report: GradeReport): string {
   } catch {
     return report.finalUrl || report.url;
   }
-}
-
-function CategoryCard({ category }: { category: GradeCategory }) {
-  return (
-    <article className="card rounded-3xl p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-display text-lg font-semibold">{category.label}</h3>
-        <p className={`font-display text-2xl font-semibold ${scoreTone(category.score)}`}>
-          {category.score == null ? "—" : category.score}
-        </p>
-      </div>
-      <p className="mt-2 text-sm leading-6 text-slate">{category.summary}</p>
-    </article>
-  );
 }
 
 function CongratulationsIcon() {
@@ -166,11 +144,6 @@ export function WebsiteGrader() {
     if (!emailed) return;
     confirmationRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [emailed]);
-
-  const categoryList = useMemo(() => {
-    if (!report) return [];
-    return [report.categories.speed, report.categories.seo, report.categories.links, report.categories.conversion];
-  }, [report]);
 
   const detected = report ? detectedFromReport(report) : null;
   const issueCount = report ? failedIssueCount(report) : 0;
@@ -344,7 +317,7 @@ export function WebsiteGrader() {
               <div>
                 <p className="text-sm font-semibold text-coral">Live grade for {report.finalUrl}</p>
                 <h2 className="font-display mt-2 text-3xl font-semibold tracking-tight">
-                  {report.overallScore}/100 overall
+                  {report.letterGrade} · {report.overallScore}/100
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate">
                   {report.source === "pagespeed"
@@ -392,12 +365,6 @@ export function WebsiteGrader() {
             ) : null}
           </section>
 
-          <section className="grid gap-4 md:grid-cols-2">
-            {categoryList.map((category) => (
-              <CategoryCard key={category.id} category={category} />
-            ))}
-          </section>
-
           {!emailed ? (
             <>
               <section className="rounded-[28px] border border-coral/25 bg-[#fff1ea] px-5 py-5 sm:px-6">
@@ -406,14 +373,14 @@ export function WebsiteGrader() {
                   {hookBannerCopy(issueCount)}
                 </h2>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
-                  Your letter grade and category scores are ready. Enter a real email and we will send the specific findings and the prioritized Fix-It Action Plan to your inbox.
+                  Your letter grade is ready. Enter your details below and we will email the full category breakdown, specific findings, and prioritized Fix-It Action Plan.
                 </p>
               </section>
               <section className="card rounded-[28px] p-5 sm:p-6">
                 <p className="eyebrow">Step 2 of 2 · Email your report</p>
                 <h2 className="font-display mt-2 text-2xl font-semibold">Get the issues costing you leads</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate">
-                  Enter your name, phone, and a real email. We will send your Full Fix-It Action Plan straight to your inbox.
+                  Enter your name, phone, and email to get your full category breakdown and Fix-It Action Plan emailed to you.
                 </p>
                 <form onSubmit={onEmailReport} className="mt-5 grid gap-3 md:grid-cols-3" noValidate>
                   <label>

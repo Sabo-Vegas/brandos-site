@@ -5,7 +5,7 @@ const dns = require("node:dns").promises;
 const { URL } = require("node:url");
 const { detectHomepage, emptyDetection, NOT_DETECTED } = require("./detect");
 const { validateLeadContact } = require("./validate");
-const { sendGraderReport, sendgridConfig } = require("./mail");
+const { sendGraderReport, sendgridConfig, notifyStep1Scan } = require("./mail");
 
 const PORT = Number(process.env.PORT) || 8787;
 const PAGE_TIMEOUT_MS = 10_000;
@@ -1131,6 +1131,7 @@ const server = http.createServer(async (req, res) => {
         businessName: payload.businessName,
       });
       sendJson(res, 200, report, origin);
+      notifyStep1Scan(report);
       return;
     }
 

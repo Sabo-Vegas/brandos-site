@@ -226,6 +226,97 @@ function visitorEmail(contact, report) {
   return { subject, text, html };
 }
 
+const STEP1_SKIP_HOSTS = new Set([
+  "example.com",
+  "example.org",
+  "example.net",
+  "localhost",
+  "127.0.0.1",
+  "::1",
+]);
+
+function shouldSkipStep1Alert(url) {
+  const host = hostnameFromUrl(url).toLowerCase();
+  if (STEP1_SKIP_HOSTS.has(host)) return true;
+  return host.endsWith(".invalid") || host.endsWith(".test") || host.endsWith(".localhost") || host.endsWith(".example");
+}
+
+function categoryScoreLine(category) {
+  return `${category.label}: ${category.score == null ? "—" : `${category.score}/100`}`;
+}
+
+function step1ScanEmail(report, scannedAt) {
+  const timestamp = clip(scannedAt, 40) || new Date().toISOString();
+  const subject = "New Website Grader Scan (Step 1)";
+  const categories = [report.categories.speed, report.categories.seo, report.categories.links, report.categories.conversion];
+  const text = [
+    "New Website Grader Scan (Step 1)",
+    "",
+    `Scanned Website URL: ${report.url}`,
+    `Letter Grade / Score: ${report.letterGrade} · ${report.overallScore}/100`,
+    `Detected City / Location: ${report.city}`,
+    `Detected Main Service / Keyword: ${report.service}`,
+    ...categories.map((category) => categoryScoreLine(category)),
+    `Timestamp: ${timestamp}`,
+  ].join("\n");
+  const html = `<!doctype html>
+<html>
+  <body style="margin:0;padding:24px;background:#fffbf7;color:#141210;font-family:Arial,Helvetica,sans-serif;">
+    <h1 style="margin:0 0 16px;font-size:22px;">New Website Grader Scan (Step 1)</h1>
+    <table style="width:100%;max-width:560px;border-collapse:collapse;background:#ffffff;border:1px solid #f0e8df;">
+      ${[
+        ["Scanned Website URL", report.url],
+        ["Letter Grade / Score", `${report.letterGrade} · ${report.overallScore}/100`],
+        ["Detected City / Location", report.city],
+        ["Detected Main Service / Keyword", report.service],
+        ...categories.map((category) => [category.label, category.score == null ? "—" : `${category.score}/100`]),
+        ["Timestamp", timestamp],
+      ]
+        .map(
+          ([label, value]) => `
+            <tr>
+              <td style="padding:10px 12px;border-bottom:1px solid #f0e8df;font-weight:700;width:220px;">${escapeHtml(label)}</td>
+              <td style="padding:10px 12px;border-bottom:1px solid #f0e8df;">${escapeHtml(value)}</td>
+            </tr>`,
+        )
+        .join("")}
+    </table>
+  </body>
+</html>`;
+  return { subject, text, html };
+}
+
+async function sendStep1ScanAlert(report, fetchImpl = fetch) {
+  const url = report && typeof report === "object" ? report.finalUrl || report.url : "";
+  if (!url || shouldSkipStep1Alert(url)) {
+    return { ok: true, skipped: true };
+  }
+  if (!sendgridConfig().apiKey) {
+    return { ok: true, skipped: true };
+  }
+  const sanitized = sanitizeReport(report);
+  const email = step1ScanEmail(sanitized, report.scannedAt);
+  const { leadToEmail } = sendgridConfig();
+  await sendSendgridEmail(
+    {
+      to: leadToEmail,
+      subject: email.subject,
+      text: email.text,
+      html: email.html,
+      replyTo: REPLY_TO,
+    },
+    fetchImpl,
+  );
+  return { ok: true, skipped: false };
+}
+
+function notifyStep1Scan(report, fetchImpl = fetch) {
+  return sendStep1ScanAlert(report, fetchImpl).catch((error) => {
+    console.error("Step 1 scan alert failed:", error && error.message ? error.message : error);
+    return { ok: false, skipped: false };
+  });
+}
+
 function leadEmail(contact, report) {
   const subject = `New BrandOS Website Grader Lead — ${report.domain} (${report.letterGrade} / ${report.overallScore})`;
   const topIssues = report.topIssues.map((issue) => issue.title).join(" | ") || "None listed";
@@ -379,6 +470,10 @@ module.exports = {
   sanitizeReport,
   visitorEmail,
   leadEmail,
+  step1ScanEmail,
+  shouldSkipStep1Alert,
+  sendStep1ScanAlert,
+  notifyStep1Scan,
   sendSendgridEmail,
   sendGraderReport,
   sendgridConfig,
