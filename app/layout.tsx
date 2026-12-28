@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Outfit } from "next/font/google";
+import { CookieBanner } from "@/components/CookieBanner";
 import {
   HOME_DESCRIPTION,
   HOME_TITLE,
@@ -47,7 +48,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-warm text-ink">{children}</body>
+      <body className="min-h-full flex flex-col bg-warm text-ink">
+        {children}
+        <CookieBanner />
+      </body>
     </html>
   );
 }

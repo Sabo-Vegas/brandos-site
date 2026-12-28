@@ -17,7 +17,8 @@ The server listens on `0.0.0.0:$PORT` (default `8787`).
 Optional environment variables:
 
 - `PORT` — listen port
-- `PAGESPEED_API_KEY` — Google PageSpeed Insights API key (unauthenticated requests are often quota-limited)
+- `PAGESPEED_API_KEY` — Google PageSpeed Insights API key. The scanner still returns a full letter grade from its own HTML, TTFB, SEO, links, and tracking checks when PageSpeed is missing, quota-limited, or times out.
+- `GRADER_ALLOWED_ORIGINS` — extra comma-separated browser origins allowed by CORS
 
 ## Deploy on Render
 
@@ -28,4 +29,4 @@ Create a Web Service with:
 - Start command: `npm start`
 - Health check path: `/health`
 
-CORS allows `https://brandos.webandappbuilders.com`, `https://brandos-g7z2.onrender.com`, and localhost origins.
+CORS allows `https://brandos.webandappbuilders.com`, `https://www.brandos.webandappbuilders.com`, `https://brandos-g7z2.onrender.com`, and localhost origins. Redeploy this service after CORS or scanner changes so the live grader can use the built-in fallback when Google PageSpeed is quota-limited.

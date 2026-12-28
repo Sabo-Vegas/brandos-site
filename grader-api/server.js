@@ -17,6 +17,7 @@ const USER_AGENT =
 
 const ALLOWED_ORIGINS = new Set([
   "https://brandos.webandappbuilders.com",
+  "https://www.brandos.webandappbuilders.com",
   "https://brandos-g7z2.onrender.com",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
@@ -24,6 +25,10 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:3001",
   "http://localhost:4173",
   "http://127.0.0.1:4173",
+  ...String(process.env.GRADER_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 ]);
 
 const LOCAL_SCHEMA_TYPES = new Set([
@@ -80,12 +85,22 @@ function applyCors(headers, origin) {
 }
 
 function isAllowedOrigin(origin) {
+  if (!origin) return false;
   if (ALLOWED_ORIGINS.has(origin)) return true;
   try {
     const parsed = new URL(origin);
-    return (
-      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") &&
+    const host = parsed.hostname.toLowerCase();
+    if (
+      (host === "localhost" || host === "127.0.0.1") &&
       (parsed.protocol === "http:" || parsed.protocol === "https:")
+    ) {
+      return true;
+    }
+    return (
+      parsed.protocol === "https:" &&
+      (host === "brandos.webandappbuilders.com" ||
+        host === "www.brandos.webandappbuilders.com" ||
+        host === "brandos-g7z2.onrender.com")
     );
   } catch {
     return false;
@@ -518,6 +533,25 @@ async function mapPool(items, limit, worker) {
   return results;
 }
 
+function pageSpeedApiKey() {
+  return String(process.env.PAGESPEED_API_KEY || "").trim();
+}
+
+function pageSpeedUnavailable(reason) {
+  return { available: false, error: reason };
+}
+
+function isPageSpeedQuotaError(status, payload) {
+  if (status === 429) return true;
+  const message = String(payload?.error?.message || payload?.error?.status || "").toLowerCase();
+  return (
+    message.includes("quota") ||
+    message.includes("resource_exhausted") ||
+    message.includes("rate limit") ||
+    message.includes("queries per day")
+  );
+}
+
 async function fetchPageSpeed(url, strategy) {
   const endpoint = new URL("https://www.googleapis.com/pagespeedonline/v5/runPagespeed");
   endpoint.searchParams.set("url", url);
@@ -525,17 +559,26 @@ async function fetchPageSpeed(url, strategy) {
   endpoint.searchParams.append("category", "performance");
   endpoint.searchParams.append("category", "seo");
   endpoint.searchParams.append("category", "best-practices");
-  if (process.env.PAGESPEED_API_KEY) {
-    endpoint.searchParams.set("key", process.env.PAGESPEED_API_KEY);
+  const apiKey = pageSpeedApiKey();
+  if (apiKey) {
+    endpoint.searchParams.set("key", apiKey);
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PAGESPEED_TIMEOUT_MS);
   try {
     const response = await fetch(endpoint, { signal: controller.signal });
-    if (!response.ok) {
-      return { available: false, error: `PageSpeed HTTP ${response.status}` };
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
     }
-    const data = await response.json();
+    if (!response.ok || !data?.lighthouseResult) {
+      if (isPageSpeedQuotaError(response.status, data)) {
+        return pageSpeedUnavailable("quota");
+      }
+      return pageSpeedUnavailable(response.status ? `http-${response.status}` : "unavailable");
+    }
     const categories = data?.lighthouseResult?.categories || {};
     const audits = data?.lighthouseResult?.audits || {};
     const scoreOf = (key) =>
@@ -551,10 +594,7 @@ async function fetchPageSpeed(url, strategy) {
       interactiveMs: audits.interactive?.numericValue ?? null,
     };
   } catch (error) {
-    return {
-      available: false,
-      error: error && error.name === "AbortError" ? "PageSpeed timed out" : "PageSpeed unavailable",
-    };
+    return pageSpeedUnavailable(error && error.name === "AbortError" ? "timeout" : "unavailable");
   } finally {
     clearTimeout(timer);
   }
@@ -973,13 +1013,15 @@ async function gradeWebsite({ url, keyword, businessName }) {
     checkAuxFile(origin, "/robots.txt"),
     checkAuxFile(origin, "/sitemap.xml"),
     mapPool(sampleLinks, 5, checkLink),
-    fetchPageSpeed(finalUrl, "mobile"),
+    fetchPageSpeed(finalUrl, "mobile").catch(() => pageSpeedUnavailable("unavailable")),
   ]);
   const sitemap = await resolveSitemap(origin, sitemapDirect, robots);
 
   let pageSpeedDesktop = { available: false };
-  if (pageSpeedMobile.available) {
-    pageSpeedDesktop = await fetchPageSpeed(finalUrl, "desktop");
+  if (pageSpeedMobile?.available) {
+    pageSpeedDesktop = await fetchPageSpeed(finalUrl, "desktop").catch(() =>
+      pageSpeedUnavailable("unavailable"),
+    );
   }
 
   return buildReport({
