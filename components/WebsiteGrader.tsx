@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { BOOKING_URL } from "@/lib/leads";
 import {
   gradeWebsite,
+  publicScanError,
   submitGraderLead,
   unlockStorageKey,
   type GradeCategory,
@@ -194,7 +195,7 @@ export function WebsiteGrader() {
     setScanning(false);
 
     if (!result.ok) {
-      setError(result.error);
+      setError(publicScanError(result.error));
       return;
     }
 

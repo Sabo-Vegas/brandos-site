@@ -104,9 +104,48 @@ function clampScore(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
+const GRADER_API_TIMEOUT_MS = 70_000;
+const GRADER_API_ATTEMPTS = 3;
+const FRIENDLY_SCAN_ERROR = "The live scan could not finish. Please try again in a minute.";
+
 function graderApiUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_GRADER_API_URL?.trim();
   return fromEnv || DEFAULT_GRADER_API_URL;
+}
+
+function graderHealthUrl(): string {
+  try {
+    const url = new URL(graderApiUrl());
+    url.pathname = "/health";
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return "https://brandos-grader-api.onrender.com/health";
+  }
+}
+
+function looksLikeGoogleQuotaError(message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes("quota exceeded") ||
+    lower.includes("queries per day") ||
+    lower.includes("pagespeedonline.googleapis.com") ||
+    lower.includes("resource_exhausted") ||
+    lower.includes("project_number:")
+  );
+}
+
+export function publicScanError(message: string | undefined): string {
+  const text = String(message || "").trim();
+  if (!text || looksLikeGoogleQuotaError(text)) return FRIENDLY_SCAN_ERROR;
+  return text;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
 }
 
 async function fetchJson(
@@ -411,10 +450,7 @@ async function gradeWithPageSpeed(
     const mobileResult = await fetchJson(pageSpeedUrl(url, "mobile"), { method: "GET" }, 45_000);
     const mobile = (mobileResult.data || {}) as PageSpeedPayload;
     if (!mobileResult.ok || !mobile.lighthouseResult) {
-      const message =
-        mobile.error?.message ||
-        "Google PageSpeed could not scan that URL right now. Please try again in a minute.";
-      return { ok: false, error: message };
+      return { ok: false, error: FRIENDLY_SCAN_ERROR };
     }
     let desktop: PageSpeedPayload | null = null;
     try {
@@ -432,6 +468,54 @@ async function gradeWithPageSpeed(
   }
 }
 
+async function wakeGraderApi(): Promise<void> {
+  try {
+    await fetchJson(graderHealthUrl(), { method: "GET", headers: { Accept: "application/json" } }, 12_000);
+  } catch {
+    // The scanner may still be waking up. The grade request retries below.
+  }
+}
+
+async function gradeWithApi(
+  url: string,
+  keyword: string,
+  businessName: string,
+): Promise<GradeReport | GradeError | null> {
+  let lastClientError: GradeError | null = null;
+
+  for (let attempt = 1; attempt <= GRADER_API_ATTEMPTS; attempt += 1) {
+    try {
+      const apiResult = await fetchJson(
+        graderApiUrl(),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ url, keyword, businessName }),
+        },
+        GRADER_API_TIMEOUT_MS,
+      );
+      if (apiResult.ok && isGradeReport(apiResult.data)) {
+        return apiResult.data;
+      }
+      if (apiResult.status >= 400 && apiResult.status < 500) {
+        const payload = apiResult.data as { error?: string } | null;
+        lastClientError = {
+          ok: false,
+          error: publicScanError(payload?.error) || "That website could not be scanned.",
+        };
+        return lastClientError;
+      }
+    } catch {
+      // Cold starts, CORS blips, and timeouts should retry the built-in scanner.
+    }
+    if (attempt < GRADER_API_ATTEMPTS) {
+      await sleep(attempt * 1200);
+    }
+  }
+
+  return lastClientError;
+}
+
 export async function gradeWebsite(input: {
   url: string;
   keyword?: string;
@@ -444,28 +528,17 @@ export async function gradeWebsite(input: {
   const keyword = input.keyword?.trim() || "";
   const businessName = input.businessName?.trim() || "";
 
-  try {
-    const apiResult = await fetchJson(
-      graderApiUrl(),
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ url: normalized, keyword, businessName }),
-      },
-      40_000,
-    );
-    if (apiResult.ok && isGradeReport(apiResult.data)) {
-      return apiResult.data;
-    }
-    if (apiResult.status >= 400 && apiResult.status < 500) {
-      const payload = apiResult.data as { error?: string } | null;
-      return { ok: false, error: payload?.error || "That website could not be scanned." };
-    }
-  } catch {
-    // The custom API may be waking up or unreachable. Fall through to PageSpeed.
-  }
+  await wakeGraderApi();
+  const apiReport = await gradeWithApi(normalized, keyword, businessName);
+  if (apiReport) return apiReport;
 
-  return gradeWithPageSpeed(normalized, keyword, businessName);
+  const pageSpeedReport = await gradeWithPageSpeed(normalized, keyword, businessName);
+  if (pageSpeedReport.ok) return pageSpeedReport;
+
+  const retryReport = await gradeWithApi(normalized, keyword, businessName);
+  if (retryReport) return retryReport;
+
+  return { ok: false, error: FRIENDLY_SCAN_ERROR };
 }
 
 export async function submitGraderLead(lead: GradeLead): Promise<LeadSubmitResult> {

@@ -18,7 +18,7 @@ cd grader-api
 npm start
 ```
 
-Then set `NEXT_PUBLIC_GRADER_API_URL=http://localhost:8787/api/grade` for the Next.js app. If the custom API is unreachable, the grader falls back to Google PageSpeed Insights.
+Then set `NEXT_PUBLIC_GRADER_API_URL=http://localhost:8787/api/grade` for the Next.js app. The grader prefers the BrandOS scanner, retries it if the service is waking up, and only uses Google PageSpeed as a last resort. Quota, 429, and timeout errors never appear in the UI; the built-in HTML/TTFB scan still returns a letter grade.
 
 ## Static export for Render
 
@@ -31,7 +31,7 @@ This app builds as a static export. On Render, create a Static Site with:
 npm run build
 ```
 
-Quiz leads post from the browser to FormSubmit. Strategy-call buttons open the Google Calendar booking page. The website grader calls `grader-api` (or Google PageSpeed as a fallback). Deploy `grader-api` as its own Render Web Service with start command `npm start` and health check `/health`.
+Quiz leads post from the browser to FormSubmit. Strategy-call buttons open the Google Calendar booking page. The website grader calls `grader-api` first. Deploy `grader-api` as its own Render Web Service with start command `npm start` and health check `/health`. Optional: set `PAGESPEED_API_KEY` on that service. The site also shows a cookie consent banner and stores the choice in `brandos_cookie_consent`.
 
 ## What is included
 
